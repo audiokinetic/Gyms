@@ -34,7 +34,7 @@ namespace Tests
         public IEnumerator MarkerCallback(AdvancedSubtitleTests_Callback callback)
         {
             float timer = 0;
-            while(timer < 30f)
+            while(timer < 5f)
             {
                 if (callback.callbackCalled)
                 {
