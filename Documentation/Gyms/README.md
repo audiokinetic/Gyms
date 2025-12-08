@@ -198,6 +198,11 @@ This is a curated list of all the [Wwise Gyms](../../README.md), as defined in [
 - _Folder: `3-Advanced/AdvancedExternalSources`_
 - Posting a Wwise Event that uses media defined through the External Sources system.
 
+### Using MultplePositions with ChannelEmitters
+
+- _Folder: `3-Advanced/AdvancedMultiplePositions`_
+- Posting a Wwise Event that uses a different source channel for each object
+
 ### Manually Loading Event Media and SoundBanks | _Unreal_
 
 - _Folder: `3-Advanced/AdvancedLoadData`_
