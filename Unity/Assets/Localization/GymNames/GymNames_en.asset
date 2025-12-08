@@ -565,6 +565,10 @@ MonoBehaviour:
     m_Localized: Reverb Zone with Room Tone
     m_Metadata:
       m_Items: []
+  - m_Id: 70421320841719808
+    m_Localized: Using Multiple positions with one channel per position.
+    m_Metadata:
+      m_Items: []
   references:
     version: 2
     RefIds: []
