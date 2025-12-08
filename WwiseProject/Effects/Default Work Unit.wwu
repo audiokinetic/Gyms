@@ -12,6 +12,15 @@
 						<GameParameter Name="Volume" ID="{9BB8CFCE-E0F9-4CD5-AE76-2E16BF6F7B73}"/>
 					</PluginData>
 				</Effect>
+				<Effect Name="AkChannelEmitter_Meter" ID="{4F735C6D-E98A-4523-B3E8-0D1D47332609}" PluginName="Wwise Meter" CompanyID="0" PluginID="129" PluginType="3">
+					<PropertyList>
+						<Property Name="Max" Type="Real32" Value="12"/>
+						<Property Name="Min" Type="Real32" Value="-96"/>
+					</PropertyList>
+					<PluginData>
+	<GameParameter Name="AkChannelEmitterVolume" ID="{38104445-E26C-45D5-A310-0C230FAFA104}"/>
+</PluginData>
+				</Effect>
 			</ChildrenList>
 		</WorkUnit>
 	</Effects>
