@@ -101,7 +101,11 @@ class UnrealAutomation(GymsAutomation):
             testsName = [testsName]
         gymsList = '+'.join(testsName) + '; Quit'
         cmd_line = self.get_command_line(gymsList, unrealPath)
-        subprocess.run(cmd_line, timeout=timeout)
+        try:
+            subprocess.run(cmd_line, timeout=timeout)
+        except:
+            print("Test Execution Timed Out")
+        
         return self.test_result()
 
     def run_wwise_tests(self, unrealPath, timeout):
