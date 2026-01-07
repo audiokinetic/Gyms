@@ -37,7 +37,7 @@ public class CommandBufferSetGameParameterOnObjectOnOffManager : OnOffManager
         Wwise.AkCommandBuffer.Manager.Instance.StopAll(_ambient.gameObject);
     }
 
-    private void Start()
+    public override void Start()
     {
         Wwise.AkCommandBuffer.Manager.Instance.RegisterGameObject(_ambient.gameObject);
     }

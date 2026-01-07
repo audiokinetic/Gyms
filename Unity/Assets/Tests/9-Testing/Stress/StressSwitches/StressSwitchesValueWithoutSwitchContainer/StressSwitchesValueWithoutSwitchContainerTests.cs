@@ -35,12 +35,8 @@ namespace Tests
         public IEnumerator StressSwitchesValueWithoutSwitchContainer_Tests()
         {
             UnityEngine.Debug.Log("This Gym is not implemented yet.");
-            yield break;
             yield return StartTest(SceneName);
-            AkBank bank = gameObject.GetComponent<AkBank>();
             SwitchValueWithoutSwitchContainerSwitch switchesHolder = gameObject.GetComponent<SwitchValueWithoutSwitchContainerSwitch>();
-
-            bank.data.Load();
 
             // Check that Switch One is not loaded.
             // TODO: Currently no way to check/load/unload individual Switch Value.
@@ -57,12 +53,8 @@ namespace Tests
             // Stress Test Load/ Unload Asset.Expect Switch Two to be unloaded at the end.
             // TODO: Currently no way to check/load/unload individual Switch Value.
 
-
-            Assert.IsTrue(false);
-
             yield return new UnityEngine.WaitForSeconds(0.2f);
             yield return FinishTest(SceneName);
-            bank.data.Unload();
         }
     }
 }

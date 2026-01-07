@@ -54,7 +54,7 @@ namespace Tests
             _arrayTest[2].idCodec = 2;
 
             //Post external source test
-            AdvancedExternalSources scriptReference = GameObject.FindObjectOfType<AdvancedExternalSources>();
+            AdvancedExternalSources scriptReference = GymUtils.FindObjectOfType<AdvancedExternalSources>();
 #if AK_WWISE_ADDRESSABLES && UNITY_ADDRESSABLES
 #if UNITY_WEBGL
             yield return scriptReference._event.WwiseObjectReference.CompleteLoadBank();

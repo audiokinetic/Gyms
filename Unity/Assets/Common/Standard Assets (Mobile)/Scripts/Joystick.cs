@@ -19,7 +19,13 @@ public class Joystick : MonoBehaviour
 	public void Start()
 	{
 		// Collect all joysticks in the game, so we can relay finger latching messages
+#if UNITY_6000_4_OR_NEWER
+		joysticks = FindObjectsByType<Joystick>();
+#elif UNITY_6000_0_OR_NEWER
+		joysticks = FindObjectsByType<Joystick>(FindObjectsSortMode.None);
+#else
 		joysticks = FindObjectsOfType<Joystick>();
+#endif
 
 		if (RawImage)
 		{

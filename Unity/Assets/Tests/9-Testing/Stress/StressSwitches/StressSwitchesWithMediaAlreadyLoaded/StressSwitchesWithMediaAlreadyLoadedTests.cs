@@ -35,9 +35,7 @@ namespace Tests
         [UnityTest]
         public IEnumerator StressSwitchesWithMediaAlreadyLoaded_Tests()
         {
-            UnityEngine.Debug.Log("This Gym is not implemented yet.");
-            yield break;
-            AkUnitySoundEngine.StartProfilerCapture("meow.prof");
+            AkUnitySoundEngine.StartProfilerCapture("StressSwitchesWithMediaAlreadyLoadedTests.prof");
             yield return StartTest(SceneName);
             SwitchWithMediaAlreadyLoadedSwitch eventSwitchHolder = gameObject.GetComponent<SwitchWithMediaAlreadyLoadedSwitch>();
 
@@ -45,14 +43,12 @@ namespace Tests
 
             // 1 - Loading Play_Simple_Switch_withDefault to load Sine_880Hz_500ms_mono media.
             Debug.Log("### 1 - Loading Play_Simple_Switch_withDefault to load Sine_880Hz_500ms_mono media. ###");
-            eventSwitchHolder.simple_Switch_withDefault_bank.data.Load();
             ExpectedLogError("Sine_880Hz_500ms_mono is expecting to play");
             Assert.AreEqual(++expected, eventSwitchHolder.simple_Switch_withDefault.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "Sine_880Hz_500ms_mono"));
             yield return new UnityEngine.WaitForSeconds(0.1f);
 
             // 2 - Loading Simple_Switch - Switch1 and Play_Simple_Switch which uses Sine_880Hz_500ms_mono.
             Debug.Log("### 2 - Loading Simple_Switch - Switch1 and Play_Simple_Switch which uses Sine_880Hz_500ms_mono. ###");
-            eventSwitchHolder.play_Simple_Switch_bank.data.Load();
             eventSwitchHolder.simple_Switch_Switch1.data.SetValue(gameObject);
             ExpectedLogError("Sine_880Hz_500ms_mono is expecting to play");
             Assert.AreEqual(++expected, eventSwitchHolder.play_Simple_Switch.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "Sine_880Hz_500ms_mono"));
@@ -60,7 +56,6 @@ namespace Tests
 
             // 3 - Unload Play_Simple_Switch_withDefault and check if the media is still loaded.
             Debug.Log("### 3 - Unload Play_Simple_Switch_withDefault and check if the media is still loaded. ###");
-            eventSwitchHolder.simple_Switch_withDefault_bank.data.Unload();
             yield return new UnityEngine.WaitForSeconds(0.1f);
             ExpectedLogError("Sine_880Hz_500ms_mono is expecting to play");
             Assert.AreEqual(++expected, eventSwitchHolder.play_Simple_Switch.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "Sine_880Hz_500ms_mono"));
@@ -76,7 +71,6 @@ namespace Tests
 
             // 5 - Load MultiNested - Switch3 Switch and Posting it, it uses the same media Sine_440Hz_500ms_mono.
             Debug.Log("### 5 - Load MultiNested - Switch3 Switch and Posting it, it uses the same media Sine_440Hz_500ms_mono. ###");
-            eventSwitchHolder.play_MultiNestedSwitch_bank.data.Load();
             eventSwitchHolder.multiNested_Switch3.data.SetValue(gameObject);
             ExpectedLogError("Sine_440Hz_500ms_mono is expecting to play");
             Assert.AreEqual(++expected, eventSwitchHolder.play_MultiNestedSwitch.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "Sine_440Hz_500ms_mono"));
@@ -84,14 +78,12 @@ namespace Tests
 
             // 6 - Unload MultiNestedSwitch Switch and check if the media is unloaded; it should not.
             Debug.Log("### 6 - Unload MultiNestedSwitch Switch and check if the media is unloaded; it should not. ###");
-            eventSwitchHolder.play_MultiNestedSwitch_bank.data.Unload();
             yield return new UnityEngine.WaitForSeconds(0.1f);
             ExpectedLogError("Sine_440Hz_500ms_mono is expecting to play");
             Assert.AreEqual(++expected, eventSwitchHolder.play_Simple_Switch.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "Sine_440Hz_500ms_mono"));
             yield return new UnityEngine.WaitForSeconds(0.1f);
 
             yield return FinishTest(SceneName);
-            eventSwitchHolder.play_Simple_Switch_bank.data.Unload();
             AkUnitySoundEngine.StopProfilerCapture();
         }
     }

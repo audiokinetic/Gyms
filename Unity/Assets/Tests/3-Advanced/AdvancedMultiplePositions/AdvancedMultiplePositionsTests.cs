@@ -65,7 +65,7 @@ namespace Tests
             while (elapsed < timeout)
             {
                 yield return null;
-                AkSoundEngine.RenderAudio();
+                AkUnitySoundEngine.RenderAudio();
                 busVolumeRTPCVal = busVolumeRTPC.GetGlobalValue();
                 if (Mathf.Approximately(busVolumeRTPCVal, -96.0f))
                     break;
@@ -82,7 +82,7 @@ namespace Tests
             while (elapsed < timeout)
             {
                 yield return null;
-                AkSoundEngine.RenderAudio();
+                AkUnitySoundEngine.RenderAudio();
                 busVolumeRTPCVal = busVolumeRTPC.GetGlobalValue();
                 if (busVolumeRTPCVal > -96.0f)
                     break;

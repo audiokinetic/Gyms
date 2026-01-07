@@ -44,7 +44,7 @@ namespace Tests
             yield return StartTest(SceneName);
             Application.targetFrameRate = 50;
 
-            var timeline = GameObject.FindFirstObjectByType<PlayableDirector>();
+            var timeline = GymUtils.FindObjectOfType<PlayableDirector>();
 #if AK_WWISE_ADDRESSABLES && UNITY_ADDRESSABLES
             yield return LoadAllTimeLineEvent(timeline);
 #endif

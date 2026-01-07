@@ -28,10 +28,6 @@ using UnityEngine;
 
 public class SwitchWithMediaAlreadyLoadedSwitch : MonoBehaviour
 {
-    public AkBank play_Simple_Switch_bank;
-    public AkBank simple_Switch_withDefault_bank;
-    public AkBank play_MultiNestedSwitch_bank;
-
     public AkEvent play_Simple_Switch;
     public AkEvent simple_Switch_withDefault;
     public AkEvent play_MultiNestedSwitch;

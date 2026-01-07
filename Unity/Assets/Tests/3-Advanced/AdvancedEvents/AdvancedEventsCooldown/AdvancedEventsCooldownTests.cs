@@ -37,7 +37,7 @@ namespace Tests
         {
             yield return StartTest(SceneName);
 
-            AdvancedEventsCooldown_Interact interact = GameObject.FindObjectOfType<AdvancedEventsCooldown_Interact>();
+            AdvancedEventsCooldown_Interact interact = GymUtils.FindObjectOfType<  AdvancedEventsCooldown_Interact>();
 
             uint expected = PostSilence() + 2;
 

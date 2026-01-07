@@ -46,7 +46,7 @@ public class ParticleSystemFireAndForgetParticleSpawn : MonoBehaviour
 	[Tooltip("If checked, logic only runs during gameplay.")]
 	public bool OnlyActiveDuringGameplay = false;
 
-	private ParticleSystem particleSystem;
+	private ParticleSystem gymParticleSystem;
 	private ParticleSystem.Particle[] particles;
 	private HashSet<uint> trackedParticleSeeds;
 	private ObjectPool<GameObject> pool;
@@ -59,8 +59,8 @@ public class ParticleSystemFireAndForgetParticleSpawn : MonoBehaviour
 
 	private void Initialize()
 	{
-		if (particleSystem == null)
-			particleSystem = GetComponent<ParticleSystem>();
+		if (gymParticleSystem == null)
+			gymParticleSystem = GetComponent<ParticleSystem>();
 
 		// Initialize/Reset the array
 		if (particles == null || particles.Length != MaxParticles)
@@ -112,14 +112,14 @@ public class ParticleSystemFireAndForgetParticleSpawn : MonoBehaviour
 		if (!Application.isPlaying && OnlyActiveDuringGameplay) return;
 
 		// Safety Check: Ensure everything is initialized (Essential for Edit Mode)
-		if (particles == null || pool == null || particleSystem == null)
+		if (particles == null || pool == null || gymParticleSystem == null)
 		{
 			Initialize();
 		}
 
 		if (wwiseEvent == null || !wwiseEvent.IsValid()) return;
 
-		int numParticles = particleSystem.GetParticles(particles);
+		int numParticles = gymParticleSystem.GetParticles(particles);
 
 		for (int i = 0; i < numParticles; i++)
 		{
