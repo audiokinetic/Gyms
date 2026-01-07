@@ -22,6 +22,7 @@ OR CONDITIONS OF ANY KIND, either express or implied. See the Apache License for
 the specific language governing permissions and limitations under the License.
 *******************************************************************************/
 
+using System;
 using NUnit.Framework;
 using System.Collections;
 using System.Text.RegularExpressions;
@@ -29,6 +30,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using UnityEngine.TestTools;
 using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
 
 #if UNITY_ADDRESSABLES && AK_WWISE_ADDRESSABLES
 using AK.Wwise.Unity.WwiseAddressables;
@@ -36,7 +38,7 @@ using AK.Wwise.Unity.WwiseAddressables;
 
 public class GymTests
 {
-    public static bool IsMobile
+    protected static bool IsMobile
     {
         get
         {
@@ -50,7 +52,7 @@ public class GymTests
     
 #if UNITY_ADDRESSABLES && AK_WWISE_ADDRESSABLES
     [UnityEngine.SerializeField, AkShowOnly]
-    protected WwiseAddressableSoundBank SilenceBank;
+    private WwiseAddressableSoundBank SilenceBank;
 #endif
 
     protected GameObject gameObject;
@@ -97,7 +99,7 @@ public class GymTests
     protected async Task LoadAsset(string SceneName)
     {
         GameObject testObject = Resources.Load<GameObject>(GeneratePath(SceneName));
-        gameObject = GameObject.Instantiate(testObject);
+        gameObject = Object.Instantiate(testObject);
 #if UNITY_ADDRESSABLES && AK_WWISE_ADDRESSABLES
         AkEvent[] events = gameObject.GetComponents<AkEvent>();
         foreach (var eEvent in events)
@@ -109,6 +111,8 @@ public class GymTests
                 SilenceBank = _silenceEvent.WwiseObjectReference.AutoBank;
             }
         }
+#else
+        await Task.Yield();
 #endif
     }
 #endif
@@ -116,7 +120,7 @@ public class GymTests
     {
         AkUnitySoundEngine.StopAll();
         yield return new WaitForEndOfFrame();
-        var Banks = GameObject.FindObjectsByType<AkBank>(FindObjectsSortMode.None);
+        var Banks = GymUtils.FindObjectsOfType<AkBank>();
         foreach (var Bank in Banks)
         {
             Bank.UnloadBank(Bank.gameObject);
@@ -124,7 +128,7 @@ public class GymTests
         if (gameObject != null)
         {
             //Destroy the object to make sure the Bank is unloaded before starting the next test
-            GameObject.Destroy(gameObject);
+            Object.Destroy(gameObject);
             yield return new WaitForEndOfFrame();
         }
         LogAssert.ignoreFailingMessages = false;
@@ -138,7 +142,7 @@ public class GymTests
         yield return new WaitForEndOfFrame();
     }
 
-    protected void LogOutput(string description, bool result)
+    protected static void LogOutput(string description, bool result)
     {
         Debug.Log(description + result);
     }
@@ -158,7 +162,7 @@ public class GymTests
         bank.HandleEvent(gameObject);
     }
 
-    protected bool AreApproximatelyEqual(float actual, float expected, float precision)
+    protected static bool AreApproximatelyEqual(float actual, float expected, float precision)
     {
         bool result = false;
         if(Mathf.Abs(actual - expected) < precision)
@@ -173,7 +177,7 @@ public class GymTests
         return result;
     }
 
-    protected string GeneratePath(string pathName)
+    private static string GeneratePath(string pathName)
     {
         return "TestObject_" + pathName;
     }
@@ -191,7 +195,7 @@ public class GymTests
         yield return null;
     }
 
-    protected IEnumerator UnloadScene(string SceneName)
+    protected static IEnumerator UnloadScene(string SceneName)
     {
         yield return SceneManager.UnloadSceneAsync(SceneName);
     }
@@ -216,7 +220,7 @@ public class GymTests
 #endif
     }
 
-    protected void ExpectedLogError(string pattern, uint occurences = 1, LogType type = LogType.Error)
+    protected static void ExpectedLogError(string pattern, uint occurences = 1, LogType type = LogType.Error)
     {
         for(uint i = 0; i < occurences; i++)
         {
@@ -225,7 +229,7 @@ public class GymTests
         }
     }
     
-    protected void ExpectedLogErrorAtLeastOnce(string pattern)
+    protected static void ExpectedLogErrorAtLeastOnce(string pattern)
     {
         LogAssert.ignoreFailingMessages = true;
         string formatedPattern = @"\b" + pattern + @"\b";

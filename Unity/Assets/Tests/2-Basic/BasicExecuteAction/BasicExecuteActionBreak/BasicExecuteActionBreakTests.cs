@@ -44,7 +44,7 @@ namespace Tests
             yield return new WaitUntil(() =>GameObject.Find("Cylinder").GetComponent<AkEvent>().data.WwiseObjectReference.CompleteLoadBank().IsCompleted);
 #endif
 #endif
-            BasicExecuteActionBreak_Interact interact = GameObject.FindObjectOfType<BasicExecuteActionBreak_Interact>();
+            BasicExecuteActionBreak_Interact interact = GymUtils.FindObjectOfType<BasicExecuteActionBreak_Interact>();
 
             uint expected = interact.gameObject.GetComponent<AkEvent>().playingId + 2;
             

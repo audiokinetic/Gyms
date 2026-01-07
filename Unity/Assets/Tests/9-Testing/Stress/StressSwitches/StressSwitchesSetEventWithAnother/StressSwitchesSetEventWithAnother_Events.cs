@@ -28,9 +28,6 @@ using UnityEngine;
 
 public class SetSwitchEventWithAnotherEvents : MonoBehaviour
 {
-    public AkBank Post_SetStatePlaySwitch_withAnother_bank;
-    public AkBank Play_MultiNestedSwitch_bank;
-
     public AkEvent Post_SetStatePlaySwitch_withAnother;
     public AkEvent Play_MultiNestedSwitch;
 }

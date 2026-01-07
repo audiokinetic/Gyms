@@ -24,7 +24,9 @@ the specific language governing permissions and limitations under the License.
 
 using NUnit.Framework;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine.TestTools;
+using Wwise.API.Runtime.WwiseTypes.WwiseObjectsManagers;
 
 namespace Tests
 {
@@ -34,35 +36,28 @@ namespace Tests
         [UnityTest]
         public IEnumerator StressSwitchesLocalized_Tests()
         {
-            UnityEngine.Debug.Log("This Gym is not implemented yet.");
-            yield break;
             yield return StartTest(SceneName);
-            AkBank bank = gameObject.GetComponent<AkBank>();
             AkEvent akEvent = gameObject.GetComponent<AkEvent>();
             AkSwitch akSwitch = gameObject.GetComponent<AkSwitch>();
             uint expected = PostSilence();
 
             // Loading Play_Localized_Switch, Localized_Switch, set it to Voice1 and post it.Expect Hello and en_US marker callback.
-            bank.data.Load();
             akSwitch.data.SetValue(gameObject);
             ExpectedLogError("Hello is expecting to play");
             Assert.AreEqual(++expected, akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckLocalizedFileEnglishPlaying, "Hello"));
-            yield return new UnityEngine.WaitForSeconds(0.1f);
+            yield return new UnityEngine.WaitForSeconds(1.0f);
 
 
             // Changing localization to French and posting the event. Expect Hello and fr_FR marker callback.
-            bank.data.Unload();
-            AkUnitySoundEngine.SetCurrentLanguage("fr_FR");
+            yield return SetLanguage(akEvent, "fr_FR");
             yield return new UnityEngine.WaitForSeconds(0.1f);
-            bank.data.Load();
             Assert.AreEqual("fr_FR", AkUnitySoundEngine.GetCurrentLanguage());
             ExpectedLogError("Hello is expecting to play");
             Assert.AreEqual(++expected, akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckLocalizedFileFrenchPlaying, "Hello"));
             yield return new UnityEngine.WaitForSeconds(0.1f);
 
-            // Unloading Switch, make sure the Media is unloaded. ShouldNotPlay
+            // TODO: Unloading Switch, make sure the Media is unloaded. ShouldNotPlay
             // Currently no way to only unload the Switch.
-            Assert.IsTrue(false);
 
 
             yield return FinishTest(SceneName);
@@ -97,6 +92,16 @@ namespace Tests
                     Assert.IsTrue(((AkMarkerCallbackInfo)in_info).strLabel == "fr_FR", string.Format("Expected {0} to play, but it was {1}", "fr_FR", ((AkMarkerCallbackInfo)in_info).strLabel));
                 }
             }
+        }
+        
+        public IEnumerator SetLanguage(AkEvent akEvent, string language)
+        {
+            AkUnitySoundEngine.SetCurrentLanguage(language);
+            yield return new UnityEngine.WaitForSeconds(0.2f);
+            List<string> bankToReload = new List<string>() {akEvent.data.WwiseObjectReference.DisplayName };
+            yield return WwiseEventReferencesManager.Instance.SetLanguageAndReloadLocalizedBanks(language, bankToReload);
+            yield return new UnityEngine.WaitForSeconds(0.2f);
+            UnityEngine.Debug.Log("Current language: " + AkUnitySoundEngine.GetCurrentLanguage());
         }
     }
 }

@@ -39,7 +39,7 @@ namespace Tests
 
             uint expected = PostSilence() + 3;
 
-            yield return GameObject.FindObjectOfType<StressPostEventAndWaitTwoActors_PostTwoWaitForEvent>().PostEventsAndWaitRoutine();
+            yield return GymUtils.FindObjectOfType<StressPostEventAndWaitTwoActors_PostTwoWaitForEvent>().PostEventsAndWaitRoutine();
             yield return new WaitForSeconds(10f);
 
 #if AK_WWISE_ADDRESSABLES && UNITY_ADDRESSABLES

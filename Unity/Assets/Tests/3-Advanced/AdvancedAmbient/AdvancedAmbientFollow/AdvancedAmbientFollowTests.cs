@@ -39,7 +39,7 @@ namespace Tests
 
             uint expected = PostSilence() + 2;
 
-            GameObject.FindObjectOfType<EssentialAmbient_Interact>().Interact();
+            GymUtils.FindObjectOfType<EssentialAmbient_Interact>().Interact();
             yield return new WaitForSeconds(3f);
             LogOutput("Post an event attached to a rig:", true);
 

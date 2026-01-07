@@ -128,6 +128,7 @@ private IEnumerator WaitForBankLoad()
             }
 #endif
             firstCall = true;
+            await Task.Yield();
         }
         
         const string SceneName = "InitBankReload";
@@ -139,12 +140,14 @@ private IEnumerator WaitForBankLoad()
 #endif
             yield return StartTest(SceneName);
             yield return WaitForBankLoad();
+            Assert.IsFalse(timedOut);
             // Basic reload
             UnloadInitBank();
             CheckIsInHandleDict(false);
                 
             LoadInitBank();
             yield return WaitForBankLoad();
+            Assert.IsFalse(timedOut);
             CheckIsInHandleDict(true);
             
             CheckRefCount(1);
@@ -162,6 +165,7 @@ private IEnumerator WaitForBankLoad()
             // Reload and ref should be at 1
             LoadInitBank();
             yield return WaitForBankLoad();
+            Assert.IsFalse(timedOut);
             CheckIsInHandleDict(true);
             CheckRefCount(1);
 

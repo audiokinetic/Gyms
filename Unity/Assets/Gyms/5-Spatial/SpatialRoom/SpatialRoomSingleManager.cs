@@ -344,7 +344,7 @@ public class SpatialRoomSingleManager : MonoBehaviour
 			{
 				if (roomComponent.roomToneEvent.IsValid())
 				{
-					AkSoundEngine.StopAll(roomComponent.GetID());
+					AkUnitySoundEngine.StopAll(roomComponent.GetID());
 					RoomTonePosted = false;
 				}
 			}

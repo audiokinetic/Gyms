@@ -90,7 +90,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
 
         public Vector3 Velocity
         {
-            get { return _rigidBody.velocity; }
+            get { return _rigidBody.linearVelocity; }
         }
 
         public bool Grounded
@@ -149,7 +149,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
                 desiredMove.x = desiredMove.x*Movement.CurrentTargetSpeed;
                 desiredMove.z = desiredMove.z*Movement.CurrentTargetSpeed;
                 desiredMove.y = desiredMove.y*Movement.CurrentTargetSpeed;
-                if (_rigidBody.velocity.sqrMagnitude <
+                if (_rigidBody.linearVelocity.sqrMagnitude <
                     (Movement.CurrentTargetSpeed*Movement.CurrentTargetSpeed))
                 {
                     _rigidBody.AddForce(desiredMove*SlopeMultiplier(), ForceMode.Impulse);
@@ -158,24 +158,24 @@ namespace UnityStandardAssets.Characters.FirstPerson
 
             if (_isGrounded)
             {
-                _rigidBody.drag = 5f;
+                _rigidBody.linearDamping = 5f;
 
                 if (_jump)
                 {
-                    _rigidBody.drag = 0f;
-                    _rigidBody.velocity = new Vector3(_rigidBody.velocity.x, 0f, _rigidBody.velocity.z);
+                    _rigidBody.linearDamping = 0f;
+                    _rigidBody.linearVelocity = new Vector3(_rigidBody.linearVelocity.x, 0f, _rigidBody.linearVelocity.z);
                     _rigidBody.AddForce(new Vector3(0f, Movement.JumpForce, 0f), ForceMode.Impulse);
                     _jumping = true;
                 }
 
-                if (!_jumping && Mathf.Abs(input.x) < float.Epsilon && Mathf.Abs(input.y) < float.Epsilon && _rigidBody.velocity.magnitude < 1f)
+                if (!_jumping && Mathf.Abs(input.x) < float.Epsilon && Mathf.Abs(input.y) < float.Epsilon && _rigidBody.linearVelocity.magnitude < 1f)
                 {
                     _rigidBody.Sleep();
                 }
             }
             else
             {
-                _rigidBody.drag = 0f;
+                _rigidBody.linearDamping = 0f;
                 if (_previouslyGrounded && !_jumping)
                 {
                     StickToGroundHelper();
@@ -201,7 +201,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
             {
                 if (Mathf.Abs(Vector3.Angle(hitInfo.normal, Vector3.up)) < 85f)
                 {
-                    _rigidBody.velocity = Vector3.ProjectOnPlane(_rigidBody.velocity, hitInfo.normal);
+                    _rigidBody.linearVelocity = Vector3.ProjectOnPlane(_rigidBody.linearVelocity, hitInfo.normal);
                 }
             }
         }
@@ -234,7 +234,7 @@ namespace UnityStandardAssets.Characters.FirstPerson
             {
                 // Rotate the rigidbody velocity to match the new direction that the character is looking
                 Quaternion velRotation = Quaternion.AngleAxis(transform.eulerAngles.y - oldYRotation, Vector3.up);
-                _rigidBody.velocity = velRotation*_rigidBody.velocity;
+                _rigidBody.linearVelocity = velRotation*_rigidBody.linearVelocity;
             }
         }
 
