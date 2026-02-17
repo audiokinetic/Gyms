@@ -38,7 +38,7 @@ namespace Tests
             yield return StartTest(SceneName);
             yield return new WaitForEndOfFrame();
 
-            BasicExecuteActionStop_Interact interact = GameObject.FindObjectOfType<BasicExecuteActionStop_Interact>();
+            BasicExecuteActionStop_Interact interact = GymUtils.FindObjectOfType<BasicExecuteActionStop_Interact>();
 #if UNITY_ADDRESSABLES && AK_WWISE_ADDRESSABLES && UNITY_WEBGL
             yield return interact.gameObject.GetComponent<AkEvent>().data.WwiseObjectReference.CompleteLoadBank();
 #endif

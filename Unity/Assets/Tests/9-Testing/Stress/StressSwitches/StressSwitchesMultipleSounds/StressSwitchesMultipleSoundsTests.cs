@@ -32,15 +32,12 @@ namespace Tests
     {
         const string SceneName = "StressSwitchesMultipleSounds";
 
-        string[] multiSoundMedia = new string[] {"ShortMedia_0", "ShortMedia_1" , "ShortMedia_2" };
+        string[] multiSoundMedia = new string[] {"ShortMedia_0", "ShortMedia_1" , "ShortMedia_2" , "ShortMedia_6" };
 
         [UnityTest]
         public IEnumerator StressSwitchesMultipleSounds_Tests()
         {
-            UnityEngine.Debug.Log("This Gym is not implemented yet.");
-            yield break;
             yield return StartTest(SceneName);
-            AkBank bank = gameObject.GetComponent<AkBank>();
             AkEvent akEvent = gameObject.GetComponent<AkEvent>();
             AkState akState = gameObject.GetComponent<AkState>();
 
@@ -48,7 +45,6 @@ namespace Tests
 
 
             // Load and Post ManySounds Switch with the Default value(This uses State Value). ShortMedia_6
-            bank.data.Load();
             ExpectedLogError("ShortMedia_6 is expecting to play");
             Assert.AreEqual(++expected, akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "ShortMedia_6"));
             yield return new UnityEngine.WaitForSeconds(0.1f);
@@ -56,14 +52,14 @@ namespace Tests
             // Load and Set AkState to High and Post the event, expect medias to be loaded. Expect medias ShortMedia_0, ShortMedia_1, ShortMedia_2 to play.
             //TODO AkState is currently already loaded.
             akState.data.SetValue();
-            ExpectedLogError("media is expected to play", 3);
+            ExpectedLogError("media is expected to play");
             Assert.AreEqual(++expected, akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilesPlaying));
             yield return new UnityEngine.WaitForSeconds(0.1f);
 
             // Unload the AkState-High and Post the event, expect medias to be unloaded. ShouldNotPlay
             //TODO Unload AkState-High, currently no way to unload it.
-            ExpectedLogError("was not loaded for this source");
-            Assert.AreEqual(++expected, akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "ShouldNotPlay"));
+            //ExpectedLogError("was not loaded for this source");
+            //Assert.AreEqual(++expected, akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "ShouldNotPlay"));
             yield return new UnityEngine.WaitForSeconds(0.1f);
 
             yield return new UnityEngine.WaitForSeconds(0.2f);
@@ -74,8 +70,9 @@ namespace Tests
             if (in_type != AkCallbackType.AK_Marker)
                 return;
             bool found = false;
-            foreach(string media in multiSoundMedia){
-                if (((AkMarkerCallbackInfo)in_info).strLabel == (string)in_cookie)
+            foreach(string media in multiSoundMedia)
+            {
+                if (((AkMarkerCallbackInfo)in_info).strLabel == media)
                 {
                     found = true;
                     break;

@@ -14,7 +14,8 @@
         "Ak.Wwise.Api.WAAPI",
         "AK.Wwise.Unity.API.Editor",
         "AK.Wwise.Unity.Addressables",
-        "CommandBuffer"
+        "CommandBuffer",
+        "AK.Wwise.Unity.Settings.Runtime"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

@@ -34,16 +34,12 @@ namespace Tests
         [UnityTest]
         public IEnumerator StressSwitchesExternalSources_Tests()
         {
-            UnityEngine.Debug.Log("This Gym is not implemented yet.");
-            yield break;
             yield return StartTest(SceneName);
-            AkBank bank = gameObject.GetComponent<AkBank>();
             AkEvent akEvent = gameObject.GetComponent<AkEvent>();
             AkSwitch akSwitch = gameObject.GetComponent<AkSwitch>();
             uint expected = PostSilence();
 
             // Load the Event and the Switch.
-            bank.data.Load();
             akSwitch.data.SetValue(gameObject);
 
             // Set ExternalSource Media and post the event. 01
@@ -57,13 +53,10 @@ namespace Tests
 
             // Set another media to the switch.
             _arrayTest[0].szFile = "04.wem";
-            bank.data.Load();
             ExpectedLogError("04 is expecting to play");
             Assert.AreEqual(++expected, AkUnitySoundEngine.PostEvent(akEvent.data.Id, gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "04", 1, _arrayTest));
             yield return new UnityEngine.WaitForSeconds(0.5f);
 
-            // Unload all and expect Media 01.wem to be unloaded.
-            bank.data.Unload();
             yield return new UnityEngine.WaitForSeconds(0.1f);
             // No way to check if 01.wem is unloaded.
 

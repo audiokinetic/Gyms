@@ -26,6 +26,7 @@ using System;
 using NUnit.Framework;
 using System.Collections;
 using System.Threading.Tasks;
+using AK.Wwise.Unity.Settings;
 using UnityEngine;
 #if UNITY_ADDRESSABLES && AK_WWISE_ADDRESSABLES
 using AK.Wwise.Unity.WwiseAddressables;
@@ -53,7 +54,7 @@ namespace Tests
         public static void LoadInitBank()
         {
 #if AK_WWISE_ADDRESSABLES && UNITY_ADDRESSABLES
-            AK.Wwise.Unity.WwiseAddressables.AkAddressableBankManager.Instance.LoadInitBank(AkWwiseInitializationSettings.Instance.LoadBanksAsynchronously);
+            AK.Wwise.Unity.WwiseAddressables.AkAddressableBankManager.Instance.LoadInitBank(WwiseRuntimeSettings.LoadBanksAsynchronously);
 #else
             AkBankManager.LoadInitBank();
 #endif
@@ -128,6 +129,7 @@ private IEnumerator WaitForBankLoad()
             }
 #endif
             firstCall = true;
+            await Task.Yield();
         }
         
         const string SceneName = "InitBankReload";
@@ -139,12 +141,14 @@ private IEnumerator WaitForBankLoad()
 #endif
             yield return StartTest(SceneName);
             yield return WaitForBankLoad();
+            Assert.IsFalse(timedOut);
             // Basic reload
             UnloadInitBank();
             CheckIsInHandleDict(false);
                 
             LoadInitBank();
             yield return WaitForBankLoad();
+            Assert.IsFalse(timedOut);
             CheckIsInHandleDict(true);
             
             CheckRefCount(1);
@@ -162,6 +166,7 @@ private IEnumerator WaitForBankLoad()
             // Reload and ref should be at 1
             LoadInitBank();
             yield return WaitForBankLoad();
+            Assert.IsFalse(timedOut);
             CheckIsInHandleDict(true);
             CheckRefCount(1);
 

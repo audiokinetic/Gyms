@@ -38,6 +38,10 @@ public class BasicAnimNotify_SpawnProjectile : StateMachineBehaviour
         Vector3 spawnPoint = animator.gameObject.transform.position + 0.2f * animator.transform.forward;
         spawnPoint.y -= 0.7f;
         projectile.transform.position = spawnPoint;
+#if UNITY_6000_0_OR_NEWER
+        projectile.GetComponent<Rigidbody>().linearVelocity = animator.transform.forward * 10;
+#else
         projectile.GetComponent<Rigidbody>().velocity = animator.transform.forward * 10;
+#endif
     }
 }

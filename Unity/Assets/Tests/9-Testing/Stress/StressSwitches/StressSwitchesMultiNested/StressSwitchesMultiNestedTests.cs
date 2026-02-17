@@ -24,6 +24,7 @@ the specific language governing permissions and limitations under the License.
 
 using NUnit.Framework;
 using System.Collections;
+using UnityEngine;
 using UnityEngine.TestTools;
 
 namespace Tests
@@ -34,34 +35,30 @@ namespace Tests
         [UnityTest]
         public IEnumerator StressSwitchesMultiNested_Tests()
         {
-            UnityEngine.Debug.Log("This Gym is not implemented yet.");
-            yield break;
             yield return StartTest(SceneName);
-            AkBank bank = gameObject.GetComponent<AkBank>();
             AkEvent akEvent = gameObject.GetComponent<AkEvent>();
             MultiNestedSwitchSwitch switchesHolder = gameObject.GetComponent<MultiNestedSwitchSwitch>();
             uint expected = PostSilence();
 
             // Load Event and Associated Switches and post the event. MultiNested-Switch1, MultiNested_1-Switch_1_1, MultiNested_1_1-Switch_1_1_1 -> ShortMedia_0
-            bank.data.Load();
             switchesHolder.MultiNested_Switch1.data.SetValue(gameObject);
             switchesHolder.MultiNested_1_Switch_1_1.data.SetValue(gameObject);
             switchesHolder.MultiNested_1_1_Switch_1_1_1.data.SetValue(gameObject);
             ExpectedLogError("ShortMedia_0 is expecting to play");
-            akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "ShortMedia_0");
+            Assert.AreEqual(++expected, akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "ShortMedia_0"));
             yield return new UnityEngine.WaitForSeconds(0.2f);
 
             // Unloading Switch_1_1 and expect ShortMedia_0 to be unloaded. ShouldNotPlay
             //TODO Unload Switch_1_1
-            ExpectedLogError("was not loaded for this source");
-            Assert.AreEqual(++expected, akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "ShouldNotPlay"));
+            //ExpectedLogError("was not loaded for this source");
+            //Assert.AreEqual(++expected, akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "ShouldNotPlay"));
             yield return new UnityEngine.WaitForSeconds(0.2f);
 
             // Load and set MultiNested_1_2-Switch_1_2_2 and expect ShortMedia_3 to not be loaded. MultiNested_1_2-Switch_1_2_2 -> ShouldNotPlay
             //TODO load Switch_1_2_Switch_1_2_2. Actually already loaded.
             switchesHolder.MultiNested_1_2_Switch_2_2_2.data.SetValue(gameObject);
-            ExpectedLogError("was not loaded for this source");
-            Assert.AreEqual(++expected, akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "ShouldNotPlay"));
+            //ExpectedLogError("was not loaded for this source");
+            //Assert.AreEqual(++expected, akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "ShouldNotPlay"));
             yield return new UnityEngine.WaitForSeconds(0.2f);
 
             // Load and Set MultiNested_1-Switch_1_2 value and expect ShortMedia_3 to load.

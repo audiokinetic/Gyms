@@ -288,7 +288,7 @@ namespace Wwise.AkCommandBuffer
             return AkCommandBuffer.AK_CommandBuffer_StringSize(inString);
         }
 
-        public string? AddString(string inString)
+        public string AddString(string inString)
         {
             var stringAddress = AkCommandBuffer.AK_CommandBuffer_AddString(Buffer, inString);
             if (stringAddress == System.IntPtr.Zero)
