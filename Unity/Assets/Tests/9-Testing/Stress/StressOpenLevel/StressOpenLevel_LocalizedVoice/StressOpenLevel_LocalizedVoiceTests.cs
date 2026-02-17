@@ -40,17 +40,17 @@ namespace Tests
 
             uint expected = PostSilence() + 3;
 
-            yield return GameObject.FindObjectOfType<StressOpenLevel_LocalizedVoice>().OpenLevel();
+            yield return GymUtils.FindObjectOfType<StressOpenLevel_LocalizedVoice>().OpenLevel();
             Assert.AreEqual("fr_FR", AkUnitySoundEngine.GetCurrentLanguage());
             LogOutput("Change Level followed by changing the language to fr_FR:", true);
             yield return new WaitForSeconds(0.1f);
             
-            yield return GameObject.FindObjectOfType<StressOpenLevel_LocalizedVoice>().OpenLevel();
+            yield return GymUtils.FindObjectOfType<StressOpenLevel_LocalizedVoice>().OpenLevel();
             Assert.AreEqual("en_US", AkUnitySoundEngine.GetCurrentLanguage());
             LogOutput("Change Level followed by changing the language to en_US:", true);
             yield return new WaitForSeconds(0.1f);
             
-            LoadAsset(SceneName);
+            yield return LoadAsset(SceneName);
             
             Assert.AreEqual(expected, PostSilence());
             yield return FinishTest(SceneName);

@@ -35,15 +35,12 @@ namespace Tests
         public IEnumerator StressSwitchesUnloadWhilePlaying_Tests()
         {
             UnityEngine.Debug.Log("This Gym is not implemented yet.");
-            yield break;
             yield return StartTest(SceneName);
-            AkBank bank = gameObject.GetComponent<AkBank>();
             AkEvent akEvent = gameObject.GetComponent<AkEvent>();
             AkSwitch akSwitch = gameObject.GetComponent<AkSwitch>();
             uint expected = PostSilence();
 
             // Load Play_Simple_Switch_withDefault and Set Simple_Switch-Switch2
-            bank.data.Load();
             akSwitch.data.SetValue(gameObject);
             yield return new UnityEngine.WaitForSeconds(0.1f);
 
@@ -51,11 +48,8 @@ namespace Tests
             ExpectedLogError("SineSweep_440-1k_2s_mono is expecting to play");
             Assert.AreEqual(++expected, akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "SineSweep_440-1k_2s_mono"));
             yield return new UnityEngine.WaitForSeconds(0.5f);
-            bank.data.Unload();
-            yield return new UnityEngine.WaitForSeconds(0.5f);
 
             yield return FinishTest(SceneName);
-            bank.data.Unload();
         }
     }
 }

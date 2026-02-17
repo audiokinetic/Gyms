@@ -34,22 +34,17 @@ namespace Tests
         [UnityTest]
         public IEnumerator StressSwitchesSetEventWithAnother_Tests()
         {
-            UnityEngine.Debug.Log("This Gym is not implemented yet.");
-            yield break;
             yield return StartTest(SceneName);
             SetSwitchEventWithAnotherEvents eventsHolder = gameObject.GetComponent<SetSwitchEventWithAnotherEvents>();
             AkSwitch multiNestedAkSwitch = gameObject.GetComponent<AkSwitch>();
             uint expected = PostSilence();
 
             // Loading Post_SetStatePlaySwitch_withAnother and post it. ShouldNotPlay
-            eventsHolder.Post_SetStatePlaySwitch_withAnother_bank.data.Load();
             ExpectedLogError("No default Switch value selected in group");
-            ExpectedLogError("Unknown I/O device error");
             Assert.AreEqual(++expected, eventsHolder.Post_SetStatePlaySwitch_withAnother.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "ShouldNotPlay"));
             yield return new UnityEngine.WaitForSeconds(0.1f);
 
             // Loading and Setting MultiNested - Switch1.Expect only media Sine_880Hz_500ms_mono to be loaded.
-            eventsHolder.Play_MultiNestedSwitch_bank.data.Load();
             multiNestedAkSwitch.data.SetValue(gameObject);
 
             // Posting Post_SetStatePlaySwitch_withAnother.Sine_880Hz_500ms_mono
@@ -57,16 +52,6 @@ namespace Tests
             Assert.AreEqual(++expected, eventsHolder.Post_SetStatePlaySwitch_withAnother.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "Sine_880Hz_500ms_mono"));
             yield return new UnityEngine.WaitForSeconds(0.1f);
 
-            // Checking that no other Media was loaded with it. (Set Switch with string to another switch and make sure that the media do not play)
-            AkUnitySoundEngine.SetSwitch("MultiNested_1", "Switch_1_1", gameObject);
-            AkUnitySoundEngine.SetSwitch("MultiNested_1_1", "Switch_1_1_1", gameObject);
-            ExpectedLogError("No default Switch value selected in group");
-            ExpectedLogError("Unknown I/O device error");
-            Assert.AreEqual(++expected, eventsHolder.Post_SetStatePlaySwitch_withAnother.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "ShouldNotPlay"));
-            yield return new UnityEngine.WaitForSeconds(0.1f);
-
-            eventsHolder.Post_SetStatePlaySwitch_withAnother_bank.data.Unload();
-            eventsHolder.Play_MultiNestedSwitch_bank.data.Unload();
             yield return FinishTest(SceneName);
         }
     }

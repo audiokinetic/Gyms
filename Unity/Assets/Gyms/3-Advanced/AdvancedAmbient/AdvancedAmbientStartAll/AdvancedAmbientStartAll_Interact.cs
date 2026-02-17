@@ -35,7 +35,7 @@ public class AdvancedAmbientStartAll_Interact : OnOffManager
 
     public override void OnAction()
     {
-        AkAmbient[] ambients = GameObject.FindObjectsOfType<AkAmbient>();
+        AkAmbient[] ambients = GymUtils.FindObjectsOfType<AkAmbient>();
 
         foreach(var ambient in ambients)
         {

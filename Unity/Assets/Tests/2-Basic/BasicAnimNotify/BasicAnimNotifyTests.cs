@@ -56,7 +56,7 @@ namespace Tests
 
 #endif
 #endif
-            GameObject.FindObjectOfType<BasicAnimNotify_ChangeStateOnButtonPressed>().ChangeState();
+            GymUtils.FindObjectOfType<BasicAnimNotify_ChangeStateOnButtonPressed>().ChangeState();
             LogOutput("Post an event with an animator:", true);
 
             yield return new WaitForEndOfFrame();

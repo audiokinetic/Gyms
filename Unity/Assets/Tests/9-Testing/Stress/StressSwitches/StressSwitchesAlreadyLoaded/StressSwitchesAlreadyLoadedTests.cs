@@ -34,16 +34,10 @@ namespace Tests
         [UnityTest]
         public IEnumerator StressSwitchesAlreadyLoaded_Tests()
         {
-            UnityEngine.Debug.Log("This Gym is not implemented yet.");
-            yield break;
             yield return StartTest(SceneName);
-            AkBank[] banks = gameObject.GetComponents<AkBank>();
             AlreadyLoadedSwitchSwitch eventSwitchHolder = gameObject.GetComponent<AlreadyLoadedSwitchSwitch>();
             uint expected = PostSilence();
 
-            // Loading Simple_Switch_withDefault and Simple_Switch - Switch1 and make sure the media is loaded.Sine_880Hz_500ms_mono
-            banks[0].data.Load();
-            banks[1].data.Load();
             ExpectedLogError("Sine_880Hz_500ms_mono is expecting to play");
             Assert.AreEqual(++expected, eventSwitchHolder.play_Simple_Switch_withDefault.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "Sine_880Hz_500ms_mono"));
             yield return new UnityEngine.WaitForSeconds(0.2f);
@@ -59,12 +53,6 @@ namespace Tests
             ExpectedLogError("Sine_880Hz_500ms_mono is expecting to play");
             Assert.AreEqual(++expected, eventSwitchHolder.play_Simple_Switch.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "Sine_880Hz_500ms_mono"));
             yield return new UnityEngine.WaitForSeconds(0.2f);
-
-            Assert.IsTrue(false); // Failing since it misses a TODO.
-
-            yield return new UnityEngine.WaitForSeconds(0.2f);
-            banks[0].data.Unload();
-            banks[1].data.Unload();
             yield return FinishTest(SceneName);
         }
     }

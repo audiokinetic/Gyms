@@ -40,7 +40,7 @@ namespace Tests
             yield return new WaitForEndOfFrame();
 
             uint expected = PostSilence() + 6;
-            AdvancedAmbientStartAll_Interact interact = GameObject.FindObjectOfType<AdvancedAmbientStartAll_Interact>();
+            AdvancedAmbientStartAll_Interact interact = GymUtils.FindObjectOfType<AdvancedAmbientStartAll_Interact>();
 
             interact.Interact();
             Assert.AreEqual(expected, PostSilence());

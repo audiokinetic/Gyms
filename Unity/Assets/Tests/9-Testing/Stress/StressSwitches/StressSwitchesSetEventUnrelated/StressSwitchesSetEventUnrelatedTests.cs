@@ -35,15 +35,9 @@ namespace Tests
         public IEnumerator StressSwitchesSetEventUnrelated_Tests()
         {
             UnityEngine.Debug.Log("This Gym is not implemented yet.");
-            yield break;
             yield return StartTest(SceneName);
-            AkBank[] banks = gameObject.GetComponents<AkBank>();
             SetSwitchEventUnrelatedEvent eventHolder = gameObject.GetComponent<SetSwitchEventUnrelatedEvent>();
             uint expected = PostSilence();
-
-            // Loading Play_Simple_Switch.
-            banks[0].data.Load();
-            banks[1].data.Load();
 
             // Loading Post_SetStatePlaySwitch_unrelated and post it. ShortMedia_6
             ExpectedLogError("ShortMedia_6 is expecting to play");
@@ -55,8 +49,6 @@ namespace Tests
             Assert.AreEqual(++expected, eventHolder.play_simple_Switch.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "Sine_880Hz_500ms_mono"));
             yield return new UnityEngine.WaitForSeconds(0.1f);
 
-            banks[0].data.Unload();
-            banks[1].data.Unload();
             yield return FinishTest(SceneName);
         }
     }

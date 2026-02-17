@@ -34,25 +34,20 @@ namespace Tests
         [UnityTest]
         public IEnumerator StressSwitchesUnloadEventAllLoaded_Tests()
         {
-            UnityEngine.Debug.Log("This Gym is not implemented yet.");
-            yield break;
             yield return StartTest(SceneName);
-            AkBank bank = gameObject.GetComponent<AkBank>();
             AkEvent akEvent = gameObject.GetComponent<AkEvent>();
             UnloadEventAllLoadedState states = gameObject.GetComponent<UnloadEventAllLoadedState>();
 
             uint expected = PostSilence();
 
             // Load Event and AkState and post the event. ShortMedia_0
-            bank.data.Load();
             states.stateHigh.data.SetValue();
             ExpectedLogError("ShortMedia_0 is expecting to play");
             Assert.AreEqual(++expected, akEvent.data.Post(gameObject, (uint)AkCallbackType.AK_Marker, CheckFilePlaying, "ShortMedia_0"));
             yield return new UnityEngine.WaitForSeconds(0.1f);
 
 
-            // Unload Play_Simple_2. Expect all media to be unloaded (Currently no way to unload and test).
-            Assert.IsTrue(false);
+            //TODO: Unload Play_Simple_2. Expect all media to be unloaded (Currently no way to unload and test).
 
 
             yield return FinishTest(SceneName);

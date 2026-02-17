@@ -38,11 +38,12 @@ namespace Tests
             yield return StartTest(SceneName);
 
             uint expected = PostSilence() + 3;
-            GameObject.FindObjectOfType<StressOpenLevel_ExternalSources>().OpenLevel();
+
+            yield return GymUtils.FindObjectOfType<StressOpenLevel_ExternalSources>().OpenLevel();
             LogOutput("Change Level followed by changing the External Sources:", true);
             yield return new WaitForSeconds(0.1f);
 
-            GameObject.FindObjectOfType<StressOpenLevel_ExternalSources>().OpenLevel();
+            yield return GymUtils.FindObjectOfType<StressOpenLevel_ExternalSources>().OpenLevel();
             LogOutput("Change Level followed by changing the External Sources:", true);
             yield return new WaitForSeconds(0.1f);
             _ = LoadAsset(SceneName);
