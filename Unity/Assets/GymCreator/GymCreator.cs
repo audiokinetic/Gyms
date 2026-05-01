@@ -25,6 +25,7 @@ the specific language governing permissions and limitations under the License.
 using System;
 using System.IO;
 using System.Linq;
+using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 
@@ -235,6 +236,17 @@ public class GymCreator : UnityEditor.EditorWindow
                 if (newGymPath.Contains("."))
                 {
                     throw new Exception("Invalid Path");
+                }
+
+                var testName = "Tests." + name + "Tests";
+                Assembly[] currentAssemblies = AppDomain.CurrentDomain.GetAssemblies();
+                foreach (Assembly assembly in currentAssemblies)
+                {
+                    var type = assembly.GetType(testName);
+                    if (type != null)
+                    {
+                        throw new Exception("Gym named " + name + " already exists");
+                    }
                 }
                 gymPath = System.IO.Path.Combine(gymPath, newGymPath);
                 Directory.CreateDirectory(gymPath);
