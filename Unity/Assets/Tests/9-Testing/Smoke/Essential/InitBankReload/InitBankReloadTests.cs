@@ -26,6 +26,7 @@ using System;
 using NUnit.Framework;
 using System.Collections;
 using System.Threading.Tasks;
+using AK.Wwise.Unity.Settings;
 using UnityEngine;
 #if UNITY_ADDRESSABLES && AK_WWISE_ADDRESSABLES
 using AK.Wwise.Unity.WwiseAddressables;
@@ -53,7 +54,7 @@ namespace Tests
         public static void LoadInitBank()
         {
 #if AK_WWISE_ADDRESSABLES && UNITY_ADDRESSABLES
-            AK.Wwise.Unity.WwiseAddressables.AkAddressableBankManager.Instance.LoadInitBank(AkWwiseInitializationSettings.Instance.LoadBanksAsynchronously);
+            AK.Wwise.Unity.WwiseAddressables.AkAddressableBankManager.Instance.LoadInitBank(WwiseRuntimeSettings.LoadBanksAsynchronously);
 #else
             AkBankManager.LoadInitBank();
 #endif

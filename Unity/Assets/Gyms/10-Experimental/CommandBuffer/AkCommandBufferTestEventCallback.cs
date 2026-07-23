@@ -35,7 +35,6 @@ namespace Wwise.AkCommandBuffer
         private GCHandle m_selfHandle;
 
         public uint PlayingId => playingId;
-        public IntPtr Cookie => GCHandle.ToIntPtr(m_selfHandle);
 
         public TestEventCallback()
         {

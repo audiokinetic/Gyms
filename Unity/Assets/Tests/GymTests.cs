@@ -109,6 +109,8 @@ public class GymTests
                 SilenceBank = _silenceEvent.WwiseObjectReference.AutoBank;
             }
         }
+#else
+        await Task.Yield();
 #endif
     }
 #endif
@@ -116,7 +118,7 @@ public class GymTests
     {
         AkUnitySoundEngine.StopAll();
         yield return new WaitForEndOfFrame();
-        var Banks = Object.FindObjectsByType<AkBank>(FindObjectsSortMode.None);
+        var Banks = GymUtils.FindObjectsOfType<AkBank>();
         foreach (var Bank in Banks)
         {
             Bank.UnloadBank(Bank.gameObject);

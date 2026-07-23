@@ -37,7 +37,7 @@ namespace Tests
         {
             yield return StartTest(SceneName);
 
-            var Events = UnityEngine.GameObject.FindObjectsByType<AkEvent>(UnityEngine.FindObjectsSortMode.None);
+            var Events = GymUtils.FindObjectsOfType<AkEvent>();
 
             foreach (var Event in Events)
             {

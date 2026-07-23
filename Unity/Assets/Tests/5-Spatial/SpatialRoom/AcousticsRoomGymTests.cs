@@ -124,7 +124,7 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 		variations.ReverbLevelVariation = 0f;
 		variations.TransitionRegionWidthVariation = 0f;
 
-		var paramButtonList = GameObject.FindObjectsByType<SpatialRoomSingleParams_Interact>(FindObjectsSortMode.None);
+		var paramButtonList = GymUtils.FindObjectsOfType<SpatialRoomSingleParams_Interact>();
 		foreach (var paramButton in paramButtonList)
 		{
 			if (paramButton.Variation <= 0f) continue;
