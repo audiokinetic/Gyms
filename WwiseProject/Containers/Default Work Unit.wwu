@@ -3024,6 +3024,12 @@
 										</ItemList>
 									</Grouping>
 									<Grouping>
+										<SwitchRef Name="None" ID="{7AD0A12A-0D58-4AF6-899B-B7200A8DAB52}"/>
+										<ItemList>
+											<ItemRef Name="Low_State" ID="{6C7B391A-4AA9-4BE7-992D-E977410779B3}"/>
+										</ItemList>
+									</Grouping>
+									<Grouping>
 										<SwitchRef Name="Low" ID="{46F5A797-A960-4A09-8620-3A6D39C4726C}"/>
 										<ItemList>
 											<ItemRef Name="Low_State" ID="{6C7B391A-4AA9-4BE7-992D-E977410779B3}"/>

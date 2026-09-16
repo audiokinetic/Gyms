@@ -541,6 +541,10 @@ MonoBehaviour:
     m_Key: AdvancedMultiplePositions
     m_Metadata:
       m_Items: []
+  - m_Id: 169572892117295104
+    m_Key: EssentialState
+    m_Metadata:
+      m_Items: []
   m_Metadata:
     m_Items: []
   m_KeyGenerator:
