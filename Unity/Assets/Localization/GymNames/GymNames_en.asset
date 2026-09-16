@@ -464,6 +464,8 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 49017601680760832
     m_Localized: On a Gameobject
+    m_Metadata:
+      m_Items: []
   - m_Id: 67853137332559872
     m_Localized: Particle System
     m_Metadata:
@@ -571,6 +573,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 70421320841719808
     m_Localized: Using Multiple positions with one channel per position.
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169572892117295104
+    m_Localized: Using State Containers to Modify Events
     m_Metadata:
       m_Items: []
   references:
