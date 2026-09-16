@@ -70,6 +70,8 @@
 !/Unity/Assets/Wwise/ScriptableObjects/Event/*
 !/Unity/Assets/Wwise/ScriptableObjects/GameParameter/*
 !/Unity/Assets/Wwise/ScriptableObjects/SoundBank/*
+!/Unity/Assets/Wwise/ScriptableObjects/State/*
+!/Unity/Assets/Wwise/ScriptableObjects/StateGroup/*
 !/Unity/Assets/Wwise/ScriptableObjects/Switch/*
 !/Unity/Assets/Wwise/ScriptableObjects/SwitchGroup/*
 !/Unity/Assets/Wwise/ScriptableObjects/AkWwiseInitializationSettings.asset

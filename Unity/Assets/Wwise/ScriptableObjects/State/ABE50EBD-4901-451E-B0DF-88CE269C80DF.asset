@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b47b6abe6a326594b8b12cbf8c66c67b, type: 3}
+  m_Name: ABE50EBD-4901-451E-B0DF-88CE269C80DF
+  m_EditorClassIdentifier: AK.Wwise.Unity.API.WwiseTypes::WwiseStateReference
+  objectName: One
+  id: 1064933119
+  guid: ABE50EBD-4901-451E-B0DF-88CE269C80DF
+  WwiseStateGroupReference: {fileID: 11400000, guid: dc675df33b03d4144821bc1a6443d93b,
+    type: 2}
