@@ -487,6 +487,8 @@ MonoBehaviour:
     m_Key: 7-ParticleSystem
     m_Metadata:
       m_Items: []
+    m_Metadata:
+      m_Items: []
   - m_Id: 340746467823501312
     m_Key: SpatialRoomReverb
     m_Metadata:
@@ -517,6 +519,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 353427351244554240
     m_Key: SpatialRoomReverbZoneSingleToneCollision
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169572892117295104
+    m_Key: EssentialState
     m_Metadata:
       m_Items: []
   m_Metadata:

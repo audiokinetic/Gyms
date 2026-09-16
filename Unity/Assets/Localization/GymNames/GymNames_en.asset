@@ -519,6 +519,8 @@ MonoBehaviour:
     m_Localized: Particle System
     m_Metadata:
       m_Items: []
+    m_Metadata:
+      m_Items: []
   - m_Id: 340746467823501312
     m_Localized: Reverb
     m_Metadata:
@@ -549,6 +551,10 @@ MonoBehaviour:
       m_Items: []
   - m_Id: 353427351244554240
     m_Localized: Reverb Zone with Room Tone
+    m_Metadata:
+      m_Items: []
+  - m_Id: 169572892117295104
+    m_Localized: Using State Containers to Modify Events
     m_Metadata:
       m_Items: []
   references:
