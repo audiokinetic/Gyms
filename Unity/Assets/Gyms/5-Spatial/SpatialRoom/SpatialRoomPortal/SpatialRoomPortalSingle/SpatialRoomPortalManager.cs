@@ -22,9 +22,9 @@ OR CONDITIONS OF ANY KIND, either express or implied. See the Apache License for
 the specific language governing permissions and limitations under the License.
 *******************************************************************************/
 
+using System.Collections;
 using UnityEngine;
 using UnityEngine.UI;
-
 public class SpatialRoomPortalManager : MonoBehaviour
 {
 	public enum PortalParameters
@@ -42,6 +42,14 @@ public class SpatialRoomPortalManager : MonoBehaviour
 		get
 		{
 			return m_instance;
+		}
+	}
+
+	public float CurrentPortalOcclusionValue
+	{
+		get
+		{
+			return currentOcclusionValue;
 		}
 	}
 
@@ -64,7 +72,6 @@ public class SpatialRoomPortalManager : MonoBehaviour
 		{
 			defaultPortalEnabledValue = portalComponent.initialState == AkRoomPortal.State.Open;
 		}
-		defaultOcclusionValue = 0f;
 
 		if (VisualMaterial != null)
 		{
@@ -94,9 +101,13 @@ public class SpatialRoomPortalManager : MonoBehaviour
 		}
 	}
 
-	void Start()
+	private void Start()
 	{
-		ResetParams();
+		currentPortalEnabledValue = defaultPortalEnabledValue;
+		currentOcclusionValue = defaultOcclusionValue;
+
+		UpdatePortalComponent();
+		UpdateUI();
 	}
 
 	public void ResetParams()
@@ -105,6 +116,7 @@ public class SpatialRoomPortalManager : MonoBehaviour
 		currentOcclusionValue = defaultOcclusionValue;
 
 		UpdatePortalComponent();
+		UpdatePortalOcclusion();
 		UpdateUI();
 	}
 
@@ -145,7 +157,7 @@ public class SpatialRoomPortalManager : MonoBehaviour
 
 	public void UpdatePortalOcclusion()
 	{
-		AkSoundEngine.SetPortalObstructionAndOcclusion(portalComponent.GetID(), 0f, currentOcclusionValue);
+		AkUnitySoundEngine.SetPortalObstructionAndOcclusion(portalComponent.GetID(), 0f, currentOcclusionValue);
 	}
 
 	public void UpdateUI()
