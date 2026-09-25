@@ -1104,7 +1104,7 @@ PrefabInstance:
     - target: {fileID: 601546698030072452, guid: af0155f7a5525fc47bacffb2be5549a3,
         type: 3}
       propertyPath: m_Name
-      value: Button_TransmissionLoss_Minus_Right
+      value: Button_PortalOcclusion_Minus
       objectReference: {fileID: 0}
     - target: {fileID: 3492037756824053984, guid: af0155f7a5525fc47bacffb2be5549a3,
         type: 3}
@@ -1532,12 +1532,16 @@ MonoBehaviour:
     WwiseObjectReference: {fileID: 0}
   reverbLevel: 1
   transmissionLoss: 1
+  distanceBehavior: 0
   roomToneEvent:
     idInternal: 0
     valueGuidInternal: 
     WwiseObjectReference: {fileID: 11400000, guid: 4047d4606c816cf43816a323a52fd973,
       type: 2}
   roomToneAuxSend: 0
+  enableReverbZone: 0
+  parentRoom: {fileID: 0}
+  transitionRegionWidth: 1
   isStatic: 0
 --- !u!65 &637666321
 BoxCollider:
@@ -1577,7 +1581,7 @@ PrefabInstance:
     - target: {fileID: 601546698030072452, guid: af0155f7a5525fc47bacffb2be5549a3,
         type: 3}
       propertyPath: m_Name
-      value: Button_TransmissionLoss_Plus_Right
+      value: Button_PortalOcclusion_Plus
       objectReference: {fileID: 0}
     - target: {fileID: 3492037756824053984, guid: af0155f7a5525fc47bacffb2be5549a3,
         type: 3}
