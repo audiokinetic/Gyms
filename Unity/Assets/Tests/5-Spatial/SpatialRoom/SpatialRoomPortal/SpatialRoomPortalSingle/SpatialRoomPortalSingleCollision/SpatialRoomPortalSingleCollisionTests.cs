@@ -24,23 +24,95 @@ the specific language governing permissions and limitations under the License.
 
 using NUnit.Framework;
 using System.Collections;
-using System.Text.RegularExpressions;
 using UnityEngine;
 using UnityEngine.TestTools;
 
 namespace Tests
 {
-	public class SpatialRoomPortalSingleCollisionTests : GymTests
+	public class SpatialRoomPortalSingleCollisionTests : AcousticsGymTests
 	{
 		const string SceneName = "SpatialRoomPortalSingleCollision";
+
+
+		const float MinPortalOcclusion = 0f;
+		const float MaxPortalOcclusion = 1f;
+
+		private float PortalOcclusionVariance;
+
+		private AkRoomPortal _akRoomPortal;
+		private SpatialRoomPortalManager _manager;
+
+		private bool _initialPortalActive;
+		private float _initialPortalOcclusionValue;
+
+
 		[UnityTest]
 		public IEnumerator SpatialRoomPortalSingleCollision_Tests()
 		{
 			yield return StartTest(SceneName);
 
-			//INSERT TESTS HERE
+			InitializeParams();
+
+			yield return PostEventTest("SpatialEmitter");
+			PortalToggleTest();
+			PortalOcclusionTest();
+			RandomizeAndResetTest();
 
 			yield return FinishTest(SceneName);
 		}
-	}   
+
+		private void InitializeParams()
+		{
+			_akRoomPortal = GameObject.FindFirstObjectByType<AkRoomPortal>();
+			_manager = SpatialRoomPortalManager.Instance;
+
+			// Get portal occlusion variation
+			var paramButtons = Object.FindObjectsByType<SpatialRoomPortalParams_Interact>(FindObjectsSortMode.None);
+			foreach (var paramButton in paramButtons)
+			{
+				if (paramButton.Parameter == SpatialRoomPortalManager.PortalParameters.Occlusion && paramButton.Variation > 0f)
+				{
+					PortalOcclusionVariance = paramButton.Variation;
+					break;
+				}
+			}
+
+			_initialPortalActive = _akRoomPortal.portalActive;
+			_initialPortalOcclusionValue = SpatialRoomPortalManager.Instance.CurrentPortalOcclusionValue;
+		}
+
+		private void PortalToggleTest()
+		{
+			_manager.TogglePortal();
+			Assert.AreEqual(!_initialPortalActive, _akRoomPortal.portalActive);
+			_manager.TogglePortal();
+			Assert.AreEqual(_initialPortalActive, _akRoomPortal.portalActive);
+			LogOutput("Toggle portal: ", true);
+		}
+
+		private void PortalOcclusionTest()
+		{
+			Debug.Log("Portal Occlusion:");
+			TestAllFloatVariations(
+				() => _manager.CurrentPortalOcclusionValue,
+				+PortalOcclusionVariance, 
+				-PortalOcclusionVariance,
+				() => _manager.IncreaseOcclusionValue(PortalOcclusionVariance), 
+				() => _manager.IncreaseOcclusionValue(-PortalOcclusionVariance),
+				MinPortalOcclusion, MaxPortalOcclusion);
+
+			LogOutput("Portal Occlusion Variation: ", true);
+		}
+
+		private void RandomizeAndResetTest()
+		{
+			_manager.RandomizeParams();
+			_manager.ResetParams();
+
+			Assert.AreEqual(_initialPortalActive, _akRoomPortal.portalActive);
+			Assert.AreEqual(_initialPortalOcclusionValue, _manager.CurrentPortalOcclusionValue);
+
+			LogOutput("Randomize and reset: ", true);
+		}
+	}
 }
