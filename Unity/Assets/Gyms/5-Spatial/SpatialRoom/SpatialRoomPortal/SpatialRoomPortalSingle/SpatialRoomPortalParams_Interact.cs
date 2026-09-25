@@ -34,6 +34,9 @@ public class SpatialRoomPortalParams_Interact : ButtonWithTextManager
 	[Tooltip("If this button affects a float, enter the variation here.")]
 	float _variation = 0.1f;
 
+	public float Variation { get => _variation; }
+	public SpatialRoomPortalManager.PortalParameters Parameter { get => _parameter; }
+
 	private void OnValidate()
 	{
 		switch (_parameter)
