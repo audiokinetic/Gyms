@@ -34,6 +34,7 @@ This script loads the input file and runs every test named within that file. The
 
 >### Optional Arguments
 >- --timeout (-t): The maximum duration of the test in seconds. The run will fail without finishing if it lasts longer than the given value.
+>- --roboqaServer and --roboqaRunId: Send the results to this RoboQA Central server and run. Both are required. See [Reporting Results to RoboQA Central](#reporting-results-to-roboqa-central).
 
 ## Input File Formatting (for the UnrealAutomation Script)
 
@@ -43,6 +44,7 @@ The input file contains the Gyms and folders you want to run with the automation
 - \>Example: runs every Gym within the folder "Example" and its sub-folders.
 - All: runs every Gyms.
 - !Example: skips this specific Gym or folder. Use !\>Example to skip every Gym within the folder **Example**.
+- cpp:Example: runs every C++ automation test whose name contains "Example", for example cpp:Wwise or cpp:GymsTestReport.
 
 Here are some examples of keyword usage:
 
@@ -71,6 +73,30 @@ The following examples demonstrate incorrect keyword usage. Avoid using keywords
 >### Notes
 >- An empty input file runs all of the tests.
 >- An input file containing only keywords to skip (!Example) is not supported.
+
+## Reporting Results to RoboQA Central
+
+The GymsTestReport module writes the automation results as a JUnit XML report and can send it to RoboQA Central. It does nothing unless one of these command-line arguments is given to the editor or the game:
+
+- -RoboQAServer=\<address\> and -RoboQARunId=\<id\>: send the report to this RoboQA Central run when the tests are done, for example `-RoboQAServer=SERVER_URL -RoboQARunId=12345`. The report is also saved to **Saved/RoboQA/TestReport.xml**.
+- -RoboQAReportPath=\<file\>: save the report to this file instead. Without the two arguments above, nothing is sent.
+- -RoboQAPlatform=\<name\>: the RoboQA platform name. Windows, Mac, iOS, tvOS and Android have a default. Other platforms must give it, otherwise the report is saved but not sent.
+
+The UnrealAutomation script passes the server and run to Unreal:
+
+`python UnrealAutomation.py "-f=Path/To/InputFile" "-u=Path/To/Unreal/Editor/UnrealEditor.exe" "-o=Path/To/OutputFile" --roboqaServer=SERVER_URL --roboqaRunId=12345`
+
+In RoboQA Central, each group of tests (Gyms, Wwise.\<Area\>, GymsTestReport, ...) is a test suite. The log of a suite holds the messages of all its tests. A failed test holds its own log in its failure.
+
+>### Sample Tests
+>The GymsTestReportSample tests produce every report scenario, and some of them fail on purpose. They only run when the command line contains -GymsTestReportSamples; otherwise they pass without doing anything. Give the project as an absolute path:
+>
+>`UnrealEditor-Cmd.exe "C:/Path/To/Gyms.uproject" -game -GymsTestReportSamples -ExecCmds="Automation RunTests GymsTestReportSample; Quit" -unattended -nopause -testexit="Automation Test Queue Empty" -log`
+>
+>Add the RoboQA arguments above to send the report. Do not close the game window: the tests start after a few seconds and the game quits when they are done.
+
+>### Unit Tests
+>The GymsTestReport tests check the report format and the command-line arguments. **Sample.txt** runs them with cpp:GymsTestReport. (the trailing dot leaves out the sample tests). Each test saves its report to **Saved/Automation/GymsTestReport**.
 
 ## Testing Tips
 

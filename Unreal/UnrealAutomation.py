@@ -116,6 +116,9 @@ class UnrealAutomation(GymsAutomation):
                     '-log={} '.format(self.outputFile) +
                     '-game'
                     )
+        if self.roboqaServer and self.roboqaRunId:
+            cmd_line += ' -RoboQAServer="{}" -RoboQARunId={}'.format(self.roboqaServer, self.roboqaRunId)
+            cmd_line += ' -ini:Engine:[/Script/Engine.NetworkSettings]:n.VerifyPeer=False'
         print(cmd_line)
         return cmd_line
 
