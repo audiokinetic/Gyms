@@ -3332,7 +3332,7 @@ MonoBehaviour:
     idInternal: 0
     valueGuidInternal: 
     WwiseObjectReference: {fileID: 0}
-  roomToneAuxSend: 0
+  roomToneAuxSend: 1
 --- !u!65 &1619056857
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4080,7 +4080,7 @@ MonoBehaviour:
     valueGuidInternal: 
     WwiseObjectReference: {fileID: 11400000, guid: 4047d4606c816cf43816a323a52fd973,
       type: 2}
-  roomToneAuxSend: 0
+  roomToneAuxSend: 1
 --- !u!65 &1950799253
 BoxCollider:
   m_ObjectHideFlags: 0

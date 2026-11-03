@@ -32,6 +32,8 @@ public class AcousticsGymTests : GymTests
 
 	protected void TestFloatVariation(Func<float> getValue, float variation, Action variationAction, int nbIterations, float min, float max, float tolerance = Tolerance)
 	{
+		Assert.AreNotEqual(0f, variation, "Variation can't be zero.");
+
 		float initialValue = getValue();
 		for (int i = 1; i <= nbIterations; ++i)
 		{
@@ -43,6 +45,8 @@ public class AcousticsGymTests : GymTests
 
 	protected void TestFloatVariation(Func<float> getValue, float newValue, float variation, Action variationAction, float min, float max, float tolerance = Tolerance)
 	{
+		Assert.AreNotEqual(0f, variation, "Variation can't be zero.");
+
 		float initialValue = getValue();
 		float nbIterations = Mathf.CeilToInt(Mathf.Abs(getValue() - newValue) / Mathf.Abs(variation));
 		for (int i = 1; i <= nbIterations; ++i)
@@ -53,28 +57,35 @@ public class AcousticsGymTests : GymTests
 		}
 	}
 
-	protected void TestClampMax(Func<float> getValue, float variationInc, Action incremenAction, float max, float tolerance = Tolerance)
+	protected void TestClampMax(Func<float> getValue, float variationInc, Action incrementAction, float max, float tolerance = Tolerance)
 	{
+		Assert.IsTrue(variationInc > 0f, $"Variation must be greater than zero, but was {variationInc}");
+
 		// Test increment to max
-		TestFloatVariation(getValue, max, variationInc, incremenAction, float.MinValue, max, tolerance);
+		TestFloatVariation(getValue, max, variationInc, incrementAction, float.MinValue, max, tolerance);
 
 		// Test clamp to max
-		incremenAction.Invoke();
+		incrementAction.Invoke();
 		Assert.AreEqual(max, getValue());
 	}
 
 	protected void TestClampMin(Func<float> getValue, float variationDec, Action decrementAction, float min, float tolerance = Tolerance)
 	{
-		// Test decrement to max
+		Assert.IsTrue(variationDec < 0f, $"Variation must be less than zero, but was {variationDec}");
+
+		// Test decrement to min
 		TestFloatVariation(getValue, min, variationDec, decrementAction, min, float.MaxValue, tolerance);
 
-		// Test clamp to max
+		// Test clamp to min
 		decrementAction.Invoke();
 		Assert.AreEqual(min, getValue());
 	}
 
 	protected void TestAllFloatVariations(Func<float> getValue, float variationInc, float variationDec, Action incrementAction, Action decrementAction, float min, float max, float tolerance = Tolerance)
 	{
+		Assert.IsTrue(variationInc > 0f, $"VariationInc must be greater than zero, but was {variationInc}");
+		Assert.IsTrue(variationDec < 0f, $"VariationDec must be less than zero, but was {variationDec}");
+
 		int nbIterations = 2;
 
 		// Test increment
@@ -90,7 +101,7 @@ public class AcousticsGymTests : GymTests
 		TestFloatVariation(getValue,
 			variationDec, decrementAction.Invoke, nbIterations,
 			min, max, tolerance);
-		Assert.That(getValue(), Is.LessThan(lastValueBeforeInc).Or.EqualTo(lastValueBeforeInc).Within(tolerance));
+		Assert.That(getValue(), Is.LessThan(lastValueBeforeDec).Or.EqualTo(lastValueBeforeDec).Within(tolerance));
 		Debug.Log($"\tDecrement {nbIterations} times: true");
 
 
