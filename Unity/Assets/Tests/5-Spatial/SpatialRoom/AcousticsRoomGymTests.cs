@@ -1,0 +1,359 @@
+/*******************************************************************************
+The content of this file includes portions of the AUDIOKINETIC Wwise Technology
+released in source code form as part of the SDK installer package.
+
+Commercial License Usage
+
+Licensees holding valid commercial licenses to the AUDIOKINETIC Wwise Technology
+may use this file in accordance with the end user license agreement provided 
+with the software or, alternatively, in accordance with the terms contained in a
+written agreement between you and Audiokinetic Inc.
+
+Apache License Usage
+
+Alternatively, this file may be used under the Apache License, Version 2.0 (the 
+"Apache License"); you may not use this file except in compliance with the 
+Apache License. You may obtain a copy of the Apache License at 
+http://www.apache.org/licenses/LICENSE-2.0.
+
+Unless required by applicable law or agreed to in writing, software distributed
+under the Apache License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES
+OR CONDITIONS OF ANY KIND, either express or implied. See the Apache License for
+the specific language governing permissions and limitations under the License.
+*******************************************************************************/
+
+using NUnit.Framework;
+using System;
+using System.Collections;
+using UnityEngine;
+
+using RoomParameters = SpatialRoomSingleManager.RoomParameters;
+using RoomParametersValues = SpatialRoomSingleManager.RoomParametersValues;
+
+public class AcousticsRoomGymTests : AcousticsGymTests
+{
+	public struct RoomParameterVariations
+	{
+		public float ReverbLevelVariation;
+		public float AuxSendVariation;
+		public float TransmissionLossVariation;
+		public float TransitionRegionWidthVariation;
+	}
+
+	const float MinReverbLevel = 0f;
+	const float MinAuxSend = 0f;
+	const float MinTransmissionLoss = 0f;
+	const float MinTransitionRegionWidth = 0f;
+
+	const float MaxReverbLevel = 1f;
+	const float MaxAuxSend = 1f;
+	const float MaxTransmissionLoss = 1f;
+	const float MaxTransitionRegionWidth = float.MaxValue;
+
+	private AkRoom _akRoom;
+	private AkReverbZone _akReverbZone;
+	private SpatialRoomSingleManager _manager;
+
+	protected (RoomParametersValues, RoomParameterVariations) InitializeTest(string akRoomGameObjectName = "Room")
+	{
+		RoomParametersValues initialValues = GetInitialParameterValues(akRoomGameObjectName);
+		RoomParameterVariations variations = GetButtonParameterVariations();
+		return (initialValues, variations);
+	}
+
+	protected RoomParametersValues GetInitialParameterValues(string akRoomGameObjectName)
+	{
+		RoomParametersValues initialValues;
+
+		_akRoom = GameObject.Find(akRoomGameObjectName).GetComponent<AkRoom>();
+		_akReverbZone = GameObject.Find(akRoomGameObjectName).GetComponent<AkReverbZone>();
+		_manager = SpatialRoomSingleManager.Instance;
+
+		initialValues.RoomEnabled = _akRoom.enabled;
+		initialValues.RoomToneEnabled = _manager.CurrentRoomToneEnabled;
+		initialValues.AuxSendLevel = _akRoom.roomToneAuxSend;
+		initialValues.ReverbLevel = _akRoom.reverbLevel;
+		initialValues.TransmissionLoss = _akRoom.transmissionLoss;
+		initialValues.ParentRoomEnabled = IsParentRoomEnabled();
+		if (_akReverbZone != null)
+		{
+			initialValues.ReverbZoneEnabled = _akReverbZone.enabled;
+			initialValues.TransitionRegionWidth = _akReverbZone.TransitionRegionWidth;
+		}
+		else
+		{
+			initialValues.ParentRoomEnabled = false;
+			initialValues.ReverbZoneEnabled = false;
+			initialValues.TransitionRegionWidth = 0;
+		}
+
+		// Find initial aux bus index
+		initialValues.AuxBusIndex = 0;
+		for (int i = 0; i < _manager.AuxBusses.Count; ++i)
+		{
+			if (_manager.AuxBusses[i] == _akRoom.reverbAuxBus)
+			{
+				initialValues.AuxBusIndex = i;
+				break;
+			}
+		}
+
+		return initialValues;
+	}
+
+	private bool IsParentRoomEnabled()
+	{
+		if (_akReverbZone != null && _akReverbZone.ParentRoom != null)
+			return _akReverbZone.ParentRoom.enabled;
+		else
+			return false;
+	}
+
+	private RoomParameterVariations GetButtonParameterVariations()
+	{
+		RoomParameterVariations variations;
+		variations.TransmissionLossVariation = 0f;
+		variations.AuxSendVariation = 0f;
+		variations.ReverbLevelVariation = 0f;
+		variations.TransitionRegionWidthVariation = 0f;
+
+		var paramButtonList = GameObject.FindObjectsByType<SpatialRoomSingleParams_Interact>(FindObjectsSortMode.None);
+		foreach (var paramButton in paramButtonList)
+		{
+			if (paramButton.Variation <= 0f) continue;
+
+			switch (paramButton.Parameter)
+			{
+				case RoomParameters.TransmissionLoss:
+					variations.TransmissionLossVariation = paramButton.Variation;
+					break;
+
+				case RoomParameters.AuxSendLevel:
+					variations.AuxSendVariation = paramButton.Variation;
+					break;
+
+				case RoomParameters.ReverbLevel:
+					variations.ReverbLevelVariation = paramButton.Variation;
+					break;
+
+				case RoomParameters.TransitionRegionWidth:
+					variations.TransitionRegionWidthVariation = paramButton.Variation;
+					break;
+			}
+		}
+
+		return variations;
+	}
+
+	protected void RunRoomParameterTestSuite(RoomParameters[] in_params, RoomParametersValues in_initialValues, RoomParameterVariations in_variations)
+	{
+		// Test randomize and reset
+		RandomizeAndResetTest(in_params, in_initialValues);
+
+		foreach (RoomParameters parameter in in_params)
+		{
+			switch (parameter)
+			{
+				case RoomParameters.RoomEnabled:
+					bool testRoomToneChange = _akRoom.roomToneEvent.IsValid();
+					bool testReverbZoneChange = _akReverbZone != null;
+					ToggleRoomTest(testRoomToneChange, testReverbZoneChange);
+					break;
+
+				case RoomParameters.RoomTone:
+					ToggleRoomToneTest();
+					break;
+
+				case RoomParameters.ParentRoom:
+					ToggleParamTest(parameter, IsParentRoomEnabled, in_initialValues.ParentRoomEnabled);
+					break;
+
+				case RoomParameters.ReverbZone:
+					ToggleParamTest(parameter, () => _akReverbZone.enabled, in_initialValues.ReverbZoneEnabled);
+					break;
+
+				case RoomParameters.ReverbLevel:
+					Debug.Log("Reverb Level Variations:");
+					TestAllFloatVariations(
+						() => _akRoom.reverbLevel,
+						+in_variations.ReverbLevelVariation,
+						-in_variations.ReverbLevelVariation,
+						() => _manager.IncreaseFloatValue(parameter, +in_variations.ReverbLevelVariation),
+						() => _manager.IncreaseFloatValue(parameter, -in_variations.ReverbLevelVariation),
+						MinReverbLevel, MaxReverbLevel);
+					break;
+
+				case RoomParameters.TransmissionLoss:
+					Debug.Log("Transmission Loss Variations:");
+
+					TestAllFloatVariations(
+						() => _akRoom.transmissionLoss,
+						+in_variations.TransmissionLossVariation,
+						-in_variations.TransmissionLossVariation,
+						() => _manager.IncreaseFloatValue(parameter, +in_variations.TransmissionLossVariation),
+						() => _manager.IncreaseFloatValue(parameter, -in_variations.TransmissionLossVariation),
+						MinTransmissionLoss, MaxTransmissionLoss);
+					break;
+
+				case RoomParameters.AuxSendLevel:
+					Debug.Log("Aux Send Level Variations:");
+					TestAllFloatVariations(
+						() => _akRoom.roomToneAuxSend,
+						+in_variations.AuxSendVariation,
+						-in_variations.AuxSendVariation,
+						() => _manager.IncreaseFloatValue(parameter, +in_variations.AuxSendVariation),
+						() => _manager.IncreaseFloatValue(parameter, -in_variations.AuxSendVariation),
+						MinAuxSend, MaxAuxSend);
+					break;
+
+				case RoomParameters.TransitionRegionWidth:
+					Debug.Log("Transition Region Width Variations:");
+					TestAllFloatVariations(
+						() => _akReverbZone.TransitionRegionWidth,
+						+in_variations.TransitionRegionWidthVariation,
+						-in_variations.TransitionRegionWidthVariation,
+						() => _manager.IncreaseFloatValue(parameter, +in_variations.TransitionRegionWidthVariation),
+						() => _manager.IncreaseFloatValue(parameter, -in_variations.TransitionRegionWidthVariation),
+						MinTransitionRegionWidth, MaxTransitionRegionWidth);
+					break;
+
+				default:
+					Assert.Fail($"Room Parameter {parameter} is unknown.");
+					break;
+			}
+
+			_manager.ResetParams();
+		}
+	}
+
+	protected IEnumerator PostRoomToneEventTest()
+	{
+		yield return PostEventTest(_akRoom.roomToneEvent, _akRoom.gameObject, "Room Tone posts: true");
+	}
+
+	private void ToggleRoomToneTest()
+	{
+		SingleToggleRoomToneTest();
+		SingleToggleRoomToneTest();
+		LogOutput("Toggle RoomTone: ", true);
+	}
+	private void SingleToggleRoomToneTest()
+	{
+		uint lastPlayingId = _akRoom.roomToneEvent.PlayingId;
+		bool lastRoomToneEnabled = _manager.CurrentRoomToneEnabled;
+
+		uint expectedId = lastRoomToneEnabled ? lastPlayingId : PostSilence() + 1;
+		_manager.ToggleParam(RoomParameters.RoomTone);
+
+		Assert.AreEqual(!lastRoomToneEnabled, _manager.CurrentRoomToneEnabled);
+		Assert.AreEqual(expectedId, _akRoom.roomToneEvent.PlayingId);
+	}
+
+	private void ToggleRoomTest(bool testRoomToneChange, bool testReverbZoneChange)
+	{
+		// Start with Room, RoomTone and ReverbZone on
+		if (!_akRoom.enabled) _manager.ToggleParam(RoomParameters.RoomEnabled);
+		Assert.IsTrue(_akRoom.enabled);
+
+		if (testRoomToneChange)
+		{
+			if (!_manager.CurrentRoomToneEnabled) _manager.ToggleParam(RoomParameters.RoomTone);
+			Assert.IsTrue(_manager.CurrentRoomToneEnabled);
+		}
+
+		if (testReverbZoneChange)
+		{
+			if (!_akReverbZone.enabled) _manager.ToggleParam(RoomParameters.ReverbZone);
+			Assert.IsTrue(_akReverbZone.enabled);
+		}
+
+		// Room Off
+		_manager.ToggleParam(RoomParameters.RoomEnabled);
+		Assert.IsFalse(_akRoom.enabled);
+		if (testRoomToneChange)
+		{
+			Assert.IsFalse(_manager.CurrentRoomToneEnabled);
+			// Test room tone stays off
+			_manager.ToggleParam(RoomParameters.RoomTone);
+			Assert.IsFalse(_manager.CurrentRoomToneEnabled);
+		}
+		if (testReverbZoneChange)
+		{
+			Assert.IsFalse(_akReverbZone.enabled);
+			// Test reverb zone stays off
+			_manager.ToggleParam(RoomParameters.ReverbZone);
+			Assert.IsFalse(_akReverbZone.enabled);
+		}
+
+		// Room On
+		_manager.ToggleParam(RoomParameters.RoomEnabled);
+		Assert.IsTrue(_akRoom.enabled);
+		if (testRoomToneChange) Assert.IsFalse(_manager.CurrentRoomToneEnabled);
+		if (testReverbZoneChange) Assert.IsFalse(_akReverbZone.enabled);
+
+		LogOutput("Room Toggle: ", true);
+	}
+
+	private void ToggleParamTest(RoomParameters parameter, Func<bool> getModifiedParameter, bool initialParameterValue)
+	{
+		_manager.ToggleParam(parameter);
+		Assert.AreEqual(!initialParameterValue, getModifiedParameter());
+
+		_manager.ToggleParam(parameter);
+		Assert.AreEqual(initialParameterValue, getModifiedParameter());
+
+		LogOutput($"Toggle {parameter}: ", true);
+	}
+
+	private void RandomizeAndResetTest(RoomParameters[] in_params, RoomParametersValues in_initialValues)
+	{
+		_manager.RandomizeParams(in_params);
+		_manager.ResetParams();
+
+		foreach (RoomParameters parameter in in_params)
+		{
+			switch (parameter)
+			{
+				case RoomParameters.RoomEnabled:
+					Assert.AreEqual(in_initialValues.RoomEnabled, _akRoom.enabled);
+					break;
+
+				case RoomParameters.RoomTone:
+					Assert.AreEqual(in_initialValues.RoomToneEnabled, _manager.CurrentRoomToneEnabled);
+					break;
+
+				case RoomParameters.ParentRoom:
+					Assert.AreEqual(in_initialValues.ParentRoomEnabled, IsParentRoomEnabled());
+					break;
+
+				case RoomParameters.ReverbAuxBus:
+					Assert.AreEqual(_manager.AuxBusses[in_initialValues.AuxBusIndex], _akRoom.reverbAuxBus);
+					break;
+
+				case RoomParameters.AuxSendLevel:
+					Assert.AreEqual(in_initialValues.AuxSendLevel, _akRoom.roomToneAuxSend);
+					break;
+
+				case RoomParameters.ReverbLevel:
+					Assert.AreEqual(in_initialValues.ReverbLevel, _akRoom.reverbLevel);
+					break;
+
+				case RoomParameters.TransmissionLoss:
+					Assert.AreEqual(in_initialValues.TransmissionLoss, _akRoom.transmissionLoss);
+					break;
+
+				case RoomParameters.ReverbZone:
+					Assert.AreEqual(in_initialValues.ReverbZoneEnabled, (_akReverbZone != null) && _akReverbZone.enabled);
+					break;
+
+				case RoomParameters.TransitionRegionWidth:
+					Assert.AreEqual(in_initialValues.TransitionRegionWidth, (_akReverbZone != null) ? _akReverbZone.TransitionRegionWidth : 0f);
+					break;
+
+				default:
+					Assert.Fail("Room Parameter not found.");
+					break;
+			}
+		}
+	}
+}

@@ -38,6 +38,9 @@ public class SpatialRoomSingleParams_Interact : ButtonWithTextManager
 	[Tooltip("The buttons that this button affects.")]
 	SpatialRoomSingleParams_Interact[] _buttonsToUpdate;
 
+	public SpatialRoomSingleManager.RoomParameters Parameter { get => _parameter; }
+	public float Variation { get => _variation; }
+
 	private void OnValidate()
 	{
 		switch (_parameter)

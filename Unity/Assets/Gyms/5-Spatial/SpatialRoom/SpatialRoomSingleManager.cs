@@ -22,8 +22,12 @@ OR CONDITIONS OF ANY KIND, either express or implied. See the Apache License for
 the specific language governing permissions and limitations under the License.
 *******************************************************************************/
 
+using AK.Wwise;
+using System;
+using System.Collections.ObjectModel;
 using UnityEngine;
 using UnityEngine.UI;
+using Random = UnityEngine.Random;
 
 public class SpatialRoomSingleManager : MonoBehaviour
 {
@@ -38,6 +42,19 @@ public class SpatialRoomSingleManager : MonoBehaviour
 		ReverbZone,
 		ParentRoom,
 		TransitionRegionWidth,
+	}
+
+	public struct RoomParametersValues
+	{
+		public bool RoomEnabled;
+		public float TransmissionLoss;
+		public int AuxBusIndex;
+		public float ReverbLevel;
+		public bool RoomToneEnabled;
+		public float AuxSendLevel;
+		public bool ReverbZoneEnabled;
+		public bool ParentRoomEnabled;
+		public float TransitionRegionWidth;
 	}
 
 	// Singleton.
@@ -78,66 +95,59 @@ public class SpatialRoomSingleManager : MonoBehaviour
 
 	[SerializeField] protected float maxTransitionRegionWidth;
 
-	private bool defaultRoomEnabledValue = true;
-	private float defaultTransmissionLossValue = 0.5f;
-	private int defaultAuxBusIndex = 0;
-	private float defaultReverbLevelValue = 1f;
-	private bool defaultRoomToneEnabledValue = false;
-	private float defaultAuxSendLevelValue = 0f;
-	private bool defaultReverbZoneEnabledValue = false;
-	private bool defaultParentRoomEnabledValue = false;
-	private float defaultTransitionRegionWidthValue = 0f;
-
-	private bool currentRoomEnabledValue = true;
-	private float currentTransmissionLossValue = 0.5f;
-	private int currentAuxBusIndex = 0;
-	private float currentReverbLevelValue = 1f;
-	private bool currentRoomToneEnabledValue = false;
-	private float currentAuxSendLevelValue = 0f;
-	private bool currentReverbZoneEnabledValue = false;
-	private bool currentParentRoomEnabledValue = false;
-	private float currentTransitionRegionWidthValue = 0f;
+	private RoomParametersValues defaultParameters;
+	private RoomParametersValues currentParameters;
 
 	public bool CurrentRoomEnabled
 	{
 		get
 		{
-			return currentRoomEnabledValue;
+			return currentParameters.RoomEnabled;
 		}
 	}
+
 	public bool CurrentParentRoomEnabled
 	{
 		get
 		{
-			return currentParentRoomEnabledValue;
+			return currentParameters.ParentRoomEnabled;
 		}
 	}
 	public bool CurrentReverbZoneEnabled
 	{
 		get
 		{
-			return currentReverbZoneEnabledValue;
+			return currentParameters.ReverbZoneEnabled;
 		}
 	}
 	public bool CurrentRoomToneEnabled
 	{
 		get
 		{
-			return currentRoomToneEnabledValue;
+			return currentParameters.RoomToneEnabled;
 		}
 	}
 	public string CurrentAuxBus
 	{
 		get
 		{
-			return auxBusses[currentAuxBusIndex].ToString();
+			return auxBusses[currentParameters.AuxBusIndex].ToString();
 		}
 	}
+
+	public ReadOnlyCollection<AuxBus> AuxBusses
+	{
+		get
+		{
+			return Array.AsReadOnly(auxBusses);
+		}
+	}
+
 	public Color CurrentAuxBusColor
 	{
 		get
 		{
-			return auxBusColors[currentAuxBusIndex];
+			return auxBusColors[currentParameters.AuxBusIndex];
 		}
 	}
 
@@ -150,26 +160,26 @@ public class SpatialRoomSingleManager : MonoBehaviour
 	{
 		if (roomComponent != null)
 		{
-			defaultRoomEnabledValue = roomComponent.enabled;
-			defaultTransmissionLossValue = roomComponent.transmissionLoss;
-			defaultAuxBusIndex = 0;
+			defaultParameters.RoomEnabled = roomComponent.enabled;
+			defaultParameters.TransmissionLoss = roomComponent.transmissionLoss;
+			defaultParameters.AuxBusIndex = 0;
 			for (int i = 0; i < auxBusses.Length; i++)
 			{
 				if (roomComponent.reverbAuxBus.Id == auxBusses[i].Id)
 				{
-					defaultAuxBusIndex = i;
+					defaultParameters.AuxBusIndex = i;
 					break;
 				}
 			}
-			defaultReverbLevelValue = roomComponent.reverbLevel;
-			defaultRoomToneEnabledValue = roomComponent.roomToneEvent.IsValid();
-			defaultAuxSendLevelValue = roomComponent.roomToneAuxSend;
+			defaultParameters.ReverbLevel = roomComponent.reverbLevel;
+			defaultParameters.RoomToneEnabled = roomComponent.roomToneEvent.IsValid();
+			defaultParameters.AuxSendLevel = roomComponent.roomToneAuxSend;
 
 			if (reverbZoneComponent != null)
 			{
-				defaultReverbZoneEnabledValue = reverbZoneComponent.ReverbZone.GetID() == roomComponent.GetID();
-				defaultParentRoomEnabledValue = reverbZoneComponent.ParentRoom.GetID() != AkRoom.INVALID_ROOM_ID;
-				defaultTransitionRegionWidthValue = reverbZoneComponent.TransitionRegionWidth;
+				defaultParameters.ReverbZoneEnabled = reverbZoneComponent.ReverbZone.GetID() == roomComponent.GetID();
+				defaultParameters.ParentRoomEnabled = reverbZoneComponent.ParentRoom.GetID() != AkRoom.INVALID_ROOM_ID;
+				defaultParameters.TransitionRegionWidth = reverbZoneComponent.TransitionRegionWidth;
 			}
 		}
 	}
@@ -203,15 +213,7 @@ public class SpatialRoomSingleManager : MonoBehaviour
 
 	public void ResetParams()
 	{
-		currentRoomEnabledValue = defaultRoomEnabledValue;
-		currentTransmissionLossValue = defaultTransmissionLossValue;
-		currentAuxBusIndex = defaultAuxBusIndex;
-		currentReverbLevelValue = defaultReverbLevelValue;
-		currentRoomToneEnabledValue = defaultRoomToneEnabledValue;
-		currentAuxSendLevelValue = defaultAuxSendLevelValue;
-		currentReverbZoneEnabledValue = defaultReverbZoneEnabledValue;
-		currentParentRoomEnabledValue = defaultParentRoomEnabledValue;
-		currentTransitionRegionWidthValue = defaultTransitionRegionWidthValue;
+		currentParameters = defaultParameters;
 
 		UpdateComponents();
 		UpdateUI();
@@ -224,31 +226,31 @@ public class SpatialRoomSingleManager : MonoBehaviour
 			switch (param)
 			{
 				case RoomParameters.RoomEnabled:
-					currentRoomEnabledValue = Random.value < 0.5f;
+					currentParameters.RoomEnabled = Random.value < 0.5f;
 					break;
 				case RoomParameters.TransmissionLoss:
-					currentTransmissionLossValue = Mathf.Floor(Random.value * 10f) / 10f;
+					currentParameters.TransmissionLoss = Mathf.Floor(Random.value * 10f) / 10f;
 					break;
 				case RoomParameters.ReverbAuxBus:
-					currentAuxBusIndex = Random.Range(0, auxBusses.Length);
+					currentParameters.AuxBusIndex = Random.Range(0, auxBusses.Length);
 					break;
 				case RoomParameters.ReverbLevel:
-					currentReverbLevelValue = Mathf.Floor(Random.value * 10f) / 10f;
+					currentParameters.ReverbLevel = Mathf.Floor(Random.value * 10f) / 10f;
 					break;
 				case RoomParameters.RoomTone:
-					currentRoomToneEnabledValue = Random.value < 0.5f;
+					currentParameters.RoomToneEnabled = Random.value < 0.5f;
 					break;
 				case RoomParameters.AuxSendLevel:
-					currentAuxSendLevelValue = Mathf.Floor(Random.value * 10f) / 10f;
+					currentParameters.AuxSendLevel = Mathf.Floor(Random.value * 10f) / 10f;
 					break;
 				case RoomParameters.ReverbZone:
-					currentReverbZoneEnabledValue = Random.value < 0.5f;
+					currentParameters.ReverbZoneEnabled = Random.value < 0.5f;
 					break;
 				case RoomParameters.ParentRoom:
-					currentParentRoomEnabledValue = Random.value < 0.5f;
+					currentParameters.ParentRoomEnabled = Random.value < 0.5f;
 					break;
 				case RoomParameters.TransitionRegionWidth:
-					currentTransitionRegionWidthValue = (Mathf.Floor(Random.value * 10f) / 10f) * Random.Range(0, maxTransitionRegionWidth); ;
+					currentParameters.TransitionRegionWidth = (Mathf.Floor(Random.value * 10f) / 10f) * Random.Range(0, maxTransitionRegionWidth);
 					break;
 			}
 		}
@@ -262,16 +264,16 @@ public class SpatialRoomSingleManager : MonoBehaviour
 		switch (in_param)
 		{
 			case RoomParameters.RoomEnabled:
-				currentRoomEnabledValue = !currentRoomEnabledValue;
+				currentParameters.RoomEnabled = !currentParameters.RoomEnabled;
 				break;
 			case RoomParameters.RoomTone:
-				currentRoomToneEnabledValue = !currentRoomToneEnabledValue;
+				currentParameters.RoomToneEnabled = !currentParameters.RoomToneEnabled;
 				break;
 			case RoomParameters.ReverbZone:
-				currentReverbZoneEnabledValue = !currentReverbZoneEnabledValue;
+				currentParameters.ReverbZoneEnabled = !currentParameters.ReverbZoneEnabled;
 				break;
 			case RoomParameters.ParentRoom:
-				currentParentRoomEnabledValue = !currentParentRoomEnabledValue;
+				currentParameters.ParentRoomEnabled = !currentParameters.ParentRoomEnabled;
 				break;
 		}
 
@@ -281,8 +283,8 @@ public class SpatialRoomSingleManager : MonoBehaviour
 
 	public void ChangeAuxBus()
 	{
-		currentAuxBusIndex++;
-		currentAuxBusIndex %= auxBusses.Length;
+		currentParameters.AuxBusIndex++;
+		currentParameters.AuxBusIndex %= auxBusses.Length;
 
 		UpdateComponents();
 		UpdateUI();
@@ -293,20 +295,20 @@ public class SpatialRoomSingleManager : MonoBehaviour
 		switch (in_param)
 		{
 			case RoomParameters.TransmissionLoss:
-				currentTransmissionLossValue += in_variation;
-				currentTransmissionLossValue = Mathf.Clamp(currentTransmissionLossValue, 0f, 1f);
+				currentParameters.TransmissionLoss += in_variation;
+				currentParameters.TransmissionLoss = Mathf.Clamp(currentParameters.TransmissionLoss, 0f, 1f);
 				break;
 			case RoomParameters.ReverbLevel:
-				currentReverbLevelValue += in_variation;
-				currentReverbLevelValue = Mathf.Clamp(currentReverbLevelValue, 0f, 1f);
+				currentParameters.ReverbLevel += in_variation;
+				currentParameters.ReverbLevel = Mathf.Clamp(currentParameters.ReverbLevel, 0f, 1f);
 				break;
 			case RoomParameters.AuxSendLevel:
-				currentAuxSendLevelValue += in_variation;
-				currentAuxSendLevelValue = Mathf.Clamp(currentAuxSendLevelValue, 0f, 1f);
+				currentParameters.AuxSendLevel += in_variation;
+				currentParameters.AuxSendLevel = Mathf.Clamp(currentParameters.AuxSendLevel, 0f, 1f);
 				break;
 			case RoomParameters.TransitionRegionWidth:
-				currentTransitionRegionWidthValue += in_variation;
-				currentTransitionRegionWidthValue = Mathf.Clamp(currentTransitionRegionWidthValue, 0f, maxTransitionRegionWidth);
+				currentParameters.TransitionRegionWidth += in_variation;
+				currentParameters.TransitionRegionWidth = Mathf.Clamp(currentParameters.TransitionRegionWidth, 0f, maxTransitionRegionWidth);
 				break;
 		}
 
@@ -316,29 +318,29 @@ public class SpatialRoomSingleManager : MonoBehaviour
 
 	public void UpdateComponents()
 	{
-		roomComponent.enabled = currentRoomEnabledValue;
-		if (!currentRoomEnabledValue)
+		roomComponent.enabled = currentParameters.RoomEnabled;
+		if (!currentParameters.RoomEnabled)
 		{
 			// disabling the room will stop all sounds posted on the room
 			RoomTonePosted = false;
-			currentRoomToneEnabledValue = false;
-			currentReverbZoneEnabledValue = false;
+			currentParameters.RoomToneEnabled = false;
+			currentParameters.ReverbZoneEnabled = false;
 		}
 
-		roomComponent.transmissionLoss = currentTransmissionLossValue;
-		roomComponent.reverbAuxBus = auxBusses[currentAuxBusIndex];
-		roomComponent.reverbLevel = currentReverbLevelValue;
-		roomComponent.roomToneAuxSend = currentAuxSendLevelValue;
+		roomComponent.transmissionLoss = currentParameters.TransmissionLoss;
+		roomComponent.reverbAuxBus = auxBusses[currentParameters.AuxBusIndex];
+		roomComponent.reverbLevel = currentParameters.ReverbLevel;
+		roomComponent.roomToneAuxSend = currentParameters.AuxSendLevel;
 
-		if (currentRoomEnabledValue)
+		if (currentParameters.RoomEnabled)
 		{
 			// post/stop room tone
-			if (currentRoomToneEnabledValue && !RoomTonePosted)
+			if (currentParameters.RoomToneEnabled && !RoomTonePosted)
 			{
 				roomComponent.PostRoomTone();
 				RoomTonePosted = true;
 			}
-			else if (!currentRoomToneEnabledValue && RoomTonePosted)
+			else if (!currentParameters.RoomToneEnabled && RoomTonePosted)
 			{
 				if (roomComponent.roomToneEvent.IsValid())
 				{
@@ -351,45 +353,45 @@ public class SpatialRoomSingleManager : MonoBehaviour
 		if (reverbZoneComponent == null)
 			return;
 
-		reverbZoneComponent.enabled = currentReverbZoneEnabledValue;
+		reverbZoneComponent.enabled = currentParameters.ReverbZoneEnabled;
 
-		var parentRoom = currentParentRoomEnabledValue ? parentRoomComponent : null;
-		parentRoomComponent.enabled = currentParentRoomEnabledValue;
+		var parentRoom = currentParameters.ParentRoomEnabled ? parentRoomComponent : null;
+		parentRoomComponent.enabled = currentParameters.ParentRoomEnabled;
 		var parentRoomMeshRenderer = parentRoomComponent.gameObject.GetComponent<MeshRenderer>();
 		if (parentRoomMeshRenderer)
 		{
-			parentRoomMeshRenderer.enabled = currentParentRoomEnabledValue;
+			parentRoomMeshRenderer.enabled = currentParameters.ParentRoomEnabled;
 		}
 
-		if (reverbZoneComponent.ParentRoom != parentRoom || reverbZoneComponent.TransitionRegionWidth != currentTransitionRegionWidthValue)
+		if (reverbZoneComponent.ParentRoom != parentRoom || reverbZoneComponent.TransitionRegionWidth != currentParameters.TransitionRegionWidth)
 		{
 			reverbZoneComponent.ParentRoom = parentRoom;
-			reverbZoneComponent.TransitionRegionWidth = currentTransitionRegionWidthValue;
-			if (currentReverbZoneEnabledValue)
+			reverbZoneComponent.TransitionRegionWidth = currentParameters.TransitionRegionWidth;
+			if (currentParameters.ReverbZoneEnabled)
 				reverbZoneComponent.SetReverbZone();
 		}
 	}
 
 	public void UpdateUI()
 	{
-		var currentAuxBus = auxBusses[currentAuxBusIndex];
-		var currentAuxBusColor = auxBusColors[currentAuxBusIndex];
+		var currentAuxBus = auxBusses[currentParameters.AuxBusIndex];
+		var currentAuxBusColor = auxBusColors[currentParameters.AuxBusIndex];
 
 		// Panel Values
-		_RoomEnabledValueText.text = currentRoomEnabledValue ? "Enabled" : "Disabled";
-		_TransmissionLossValueText.text = string.Format("{0:0.00}", currentTransmissionLossValue);
+		_RoomEnabledValueText.text = currentParameters.RoomEnabled ? "Enabled" : "Disabled";
+		_TransmissionLossValueText.text = string.Format("{0:0.00}", currentParameters.TransmissionLoss);
 		_ReverbAuxBusValueText.text = currentAuxBus.IsValid() ? currentAuxBus.ToString() : "None";
-		_ReverbLevelValueText.text = string.Format("{0:0.00}", currentReverbLevelValue);
-		_RoomToneEnabledValueText.text = currentRoomToneEnabledValue ? "Playing" : "Stopped";
-		_AuxSendLevelValueText.text = string.Format("{0:0.00}", currentAuxSendLevelValue);
-		_ReverbZoneEnabledValueText.text = currentReverbZoneEnabledValue ? "Enabled" : "Disabled";
-		_ParentRoomValueText.text = currentParentRoomEnabledValue ? parentRoomComponent.name : "Outdoors";
-		_TransitionRegionWidthValueText.text = string.Format("{0:0.00}", currentTransitionRegionWidthValue);
+		_ReverbLevelValueText.text = string.Format("{0:0.00}", currentParameters.ReverbLevel);
+		_RoomToneEnabledValueText.text = currentParameters.RoomToneEnabled ? "Playing" : "Stopped";
+		_AuxSendLevelValueText.text = string.Format("{0:0.00}", currentParameters.AuxSendLevel);
+		_ReverbZoneEnabledValueText.text = currentParameters.ReverbZoneEnabled ? "Enabled" : "Disabled";
+		_ParentRoomValueText.text = currentParameters.ParentRoomEnabled ? parentRoomComponent.name : "Outdoors";
+		_TransitionRegionWidthValueText.text = string.Format("{0:0.00}", currentParameters.TransitionRegionWidth);
 
 		// Panel text color
-		_ReverbAuxBusValueText.color = new UnityEngine.Color(currentAuxBusColor.r, currentAuxBusColor.g, currentAuxBusColor.b, 1);
+		_ReverbAuxBusValueText.color = new Color(currentAuxBusColor.r, currentAuxBusColor.g, currentAuxBusColor.b, 1f);
 
-		if (currentRoomEnabledValue)
+		if (currentParameters.RoomEnabled)
 		{
 			_TransmissionLossText.color = _enabledColor;
 			_TransmissionLossValueText.color = _enabledColor;
@@ -403,7 +405,7 @@ public class SpatialRoomSingleManager : MonoBehaviour
 			_ReverbZoneEnabledText.color = _enabledColor;
 			_ReverbZoneEnabledValueText.color = _enabledColor;
 
-			if (currentReverbZoneEnabledValue)
+			if (currentParameters.ReverbZoneEnabled)
 			{
 				_ParentRoomText.color = _enabledColor;
 				_ParentRoomValueText.color = _enabledColor;
@@ -438,11 +440,11 @@ public class SpatialRoomSingleManager : MonoBehaviour
 		}
 
 		// Visual mesh material colors
-		UnityEngine.Color color = auxBusColors[currentAuxBusIndex];
+		UnityEngine.Color color = auxBusColors[currentParameters.AuxBusIndex];
 		var alpha = 0f;
-		if (currentRoomEnabledValue)
+		if (currentParameters.RoomEnabled)
 		{
-			alpha = currentTransmissionLossValue;
+			alpha = currentParameters.TransmissionLoss;
 		}
 		roomVisualMaterial.material.color = new UnityEngine.Color(color.r, color.g, color.b, alpha);
 	}
