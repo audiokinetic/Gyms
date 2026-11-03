@@ -265,14 +265,24 @@ public class GymTests
 #endif
 	}
 
-	protected IEnumerator PostEventTest(AkEvent akEvent)
+	protected IEnumerator PostEventTest(AkEvent akEvent, string successMessage = "Emitter posts: true")
+	{
+		yield return PostEventTest(akEvent.data, akEvent.gameObject, successMessage);
+	}
+
+	protected IEnumerator PostEventTest(string gameObjectName = "SpatialEmitter", string successMessage = "Emitter posts: true")
+	{
+		AkEvent akEvent = GameObject.Find(gameObjectName).GetComponentInChildren<AkEvent>();
+		yield return PostEventTest(akEvent.data, akEvent.gameObject, successMessage);
+	}
+
+	protected IEnumerator PostEventTest(AK.Wwise.Event akEvent, GameObject targetGameObject, string successMessage = "Emitter posts: true")
 	{
 		yield return WaitForEventToLoad(gameObject.GetComponent<AkEvent>().data); // Silence
-		yield return WaitForEventToLoad(akEvent.data);
+		yield return WaitForEventToLoad(akEvent);
 
 		uint expectedId = PostSilence() + 1;
-		Assert.AreEqual(expectedId, akEvent.data.Post(gameObject));
-		Debug.Log("Emitter can post: true");
+		Assert.AreEqual(expectedId, akEvent.Post(targetGameObject), $"{akEvent.Name} from {targetGameObject.name} returned an unexpected playing ID.");
+		Debug.Log(successMessage);
 	}
 }
-
