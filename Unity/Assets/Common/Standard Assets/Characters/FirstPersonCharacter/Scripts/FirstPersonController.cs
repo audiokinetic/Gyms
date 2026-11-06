@@ -174,6 +174,8 @@ namespace UnityStandardAssets.Characters.FirstPerson
                 _input.Normalize();
             }
 
+            speed *= _input.magnitude;
+
             // handle speed change to give an fov kick
             // only if the player is going to a run, is running and the fovkick is to be used
             if (_isWalking != waswalking && _useFovKick && _characterController.velocity.sqrMagnitude > 0)
