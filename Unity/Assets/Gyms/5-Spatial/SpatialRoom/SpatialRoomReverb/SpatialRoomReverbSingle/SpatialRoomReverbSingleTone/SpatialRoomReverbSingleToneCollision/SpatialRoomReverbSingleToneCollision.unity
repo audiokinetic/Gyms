@@ -4190,14 +4190,18 @@ MonoBehaviour:
     valueGuidInternal: 
     WwiseObjectReference: {fileID: 11400000, guid: 4bc0b56b0d39217499be7387190dc745,
       type: 2}
-  reverbLevel: 1
+  reverbLevel: 0.7
   transmissionLoss: 0.5
+  distanceBehavior: 0
   roomToneEvent:
     idInternal: 0
     valueGuidInternal: 
     WwiseObjectReference: {fileID: 11400000, guid: 4047d4606c816cf43816a323a52fd973,
       type: 2}
-  roomToneAuxSend: 1
+  roomToneAuxSend: 0.7
+  enableReverbZone: 0
+  parentRoom: {fileID: 0}
+  transitionRegionWidth: 1
   isStatic: 0
 --- !u!65 &1950799253
 BoxCollider:

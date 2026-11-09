@@ -22,6 +22,7 @@ OR CONDITIONS OF ANY KIND, either express or implied. See the Apache License for
 the specific language governing permissions and limitations under the License.
 *******************************************************************************/
 
+using AK.Wwise;
 using NUnit.Framework;
 using System;
 using System.Collections;
@@ -157,7 +158,7 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 				case RoomParameters.RoomEnabled:
 					bool testRoomToneChange = _akRoom.roomToneEvent.IsValid();
 					bool testReverbZoneChange = _akReverbZone != null;
-					ToggleRoomTest(testRoomToneChange, testReverbZoneChange);
+					yield return ToggleRoomTest(testRoomToneChange, testReverbZoneChange);
 					break;
 
 				case RoomParameters.RoomTone:
@@ -181,6 +182,10 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 						() => _manager.IncreaseFloatValue(parameter, +in_variations.ReverbLevelVariation),
 						() => _manager.IncreaseFloatValue(parameter, -in_variations.ReverbLevelVariation),
 						MinReverbLevel, MaxReverbLevel);
+					break;
+
+				case RoomParameters.ReverbAuxBus:
+					AuxBusCyclingTest(in_initialValues.AuxBusIndex);
 					break;
 
 				case RoomParameters.TransmissionLoss:
@@ -250,11 +255,26 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 		Assert.AreEqual(expectedId, _akRoom.roomToneEvent.PlayingId);
 	}
 
-	private void ToggleRoomTest(bool testRoomToneChange, bool testReverbZoneChange)
+	private void AuxBusCyclingTest(int initialAuxBusIndex)
+	{
+		int auxBussesCount = _manager.AuxBusses.Count;
+		Assert.Greater(auxBussesCount, 1, "At least 2 aux busses are required to test cycling.");
+		for (int i = 1; i <= auxBussesCount; ++i)
+		{
+			_manager.ChangeAuxBus();
+			int expectedAuxBusIndex = (initialAuxBusIndex + i) % auxBussesCount;
+			AuxBus expectedAuxBus = _manager.AuxBusses[expectedAuxBusIndex];
+			Assert.AreEqual(expectedAuxBus, _akRoom.reverbAuxBus);
+		}
+		LogOutput("Cycle Reverb Aux Busses: ", true);
+	}
+
+	private IEnumerator ToggleRoomTest(bool testRoomToneChange, bool testReverbZoneChange)
 	{
 		// Start with Room, RoomTone and ReverbZone on
 		if (!_akRoom.enabled) _manager.ToggleParam(RoomParameters.RoomEnabled);
 		Assert.IsTrue(_akRoom.enabled);
+		yield return null;
 
 		if (testRoomToneChange)
 		{
