@@ -22,23 +22,24 @@ OR CONDITIONS OF ANY KIND, either express or implied. See the Apache License for
 the specific language governing permissions and limitations under the License.
 *******************************************************************************/
 
-using NUnit.Framework;
 using System.Collections;
 using UnityEngine.TestTools;
 
 namespace Tests
 {
-    public class SpatialRadialEmitterSimpleTests : GymTests
-    {
-        const string SceneName = "SpatialRadialEmitterSimple";
-        [UnityTest]
-        public IEnumerator SpatialRadialEmitterSimple_Tests()
-        {
-            yield return StartTest(SceneName);
+	public class SpatialRadialEmitterSimpleTests : AcousticsRadialEmitterGymTests
+	{
+		const string SceneName = "SpatialRadialEmitterSimple";
 
-            //INSERT TESTS HERE
+		[UnityTest]
+		public IEnumerator SpatialRadialEmitterSimple_Tests()
+		{
+			yield return StartTest(SceneName);
 
-            yield return FinishTest(SceneName);
-        }
-    }
+			yield return PostEventTest("SpatialEmitter");
+			InnerOuterRadiusVariationTests();
+
+			yield return FinishTest(SceneName);
+		}
+	}
 }
