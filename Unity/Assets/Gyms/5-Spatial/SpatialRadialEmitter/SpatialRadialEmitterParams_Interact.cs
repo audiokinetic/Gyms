@@ -36,6 +36,11 @@ public class SpatialRadialEmitterParams_Interact : ButtonWithTextManager
     [SerializeField] private float _variation;
     [SerializeField] private Radius _radius;
 
+    public float Variation
+    {
+        get { return _variation; }
+    }
+
     private Color _defaultDescriptionColor = new Color(0.2f, 1f, 0.65f, 1f);
     private float _maxOuterRadius = 200000000f;
 
