@@ -22,6 +22,7 @@ OR CONDITIONS OF ANY KIND, either express or implied. See the Apache License for
 the specific language governing permissions and limitations under the License.
 *******************************************************************************/
 
+using AK.Wwise;
 using NUnit.Framework;
 using System;
 using System.Collections;
@@ -189,6 +190,10 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 						MinReverbLevel, MaxReverbLevel);
 					break;
 
+				case RoomParameters.ReverbAuxBus:
+					AuxBusCyclingTest(in_initialValues.AuxBusIndex);
+					break;
+
 				case RoomParameters.TransmissionLoss:
 					Debug.Log("Transmission Loss Variations:");
 
@@ -254,6 +259,20 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 
 		Assert.AreEqual(!lastRoomToneEnabled, _manager.CurrentRoomToneEnabled);
 		Assert.AreEqual(expectedId, _akRoom.roomToneEvent.PlayingId);
+	}
+
+	private void AuxBusCyclingTest(int initialAuxBusIndex)
+	{
+		int auxBussesCount = _manager.AuxBusses.Count;
+		Assert.Greater(auxBussesCount, 1, "At least 2 aux busses are required to test cycling.");
+		for (int i = 1; i <= auxBussesCount; ++i)
+		{
+			_manager.ChangeAuxBus();
+			int expectedAuxBusIndex = (initialAuxBusIndex + i) % auxBussesCount;
+			AuxBus expectedAuxBus = _manager.AuxBusses[expectedAuxBusIndex];
+			Assert.AreEqual(expectedAuxBus, _akRoom.reverbAuxBus);
+		}
+		LogOutput("Cycle Reverb Aux Busses: ", true);
 	}
 
 	private IEnumerator ToggleRoomTest(bool testRoomToneChange, bool testReverbZoneChange)

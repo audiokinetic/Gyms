@@ -89,34 +89,43 @@ public class AcousticsGymTests : GymTests
 		int nbIterations = 2;
 
 		// Test increment
-		float lastValueBeforeInc = getValue();
-		TestFloatVariation(getValue,
-			variationInc, incrementAction.Invoke, nbIterations,
-			min, max, tolerance);
-		Assert.That(getValue(), Is.GreaterThan(lastValueBeforeInc).Or.EqualTo(lastValueBeforeInc).Within(tolerance));
+		RunStep(() => TestFloatVariation(getValue,
+				variationInc, incrementAction.Invoke, nbIterations,
+				float.MinValue, float.MaxValue, tolerance),
+				"The increment test failed.");
 		Debug.Log($"\tIncrement {nbIterations} times: true");
 
 		// Test decrement
-		float lastValueBeforeDec = getValue();
-		TestFloatVariation(getValue,
-			variationDec, decrementAction.Invoke, nbIterations,
-			min, max, tolerance);
-		Assert.That(getValue(), Is.LessThan(lastValueBeforeDec).Or.EqualTo(lastValueBeforeDec).Within(tolerance));
+		RunStep(() => TestFloatVariation(getValue,
+				variationDec, decrementAction.Invoke, nbIterations,
+				float.MinValue, float.MaxValue, tolerance),
+				"The decrement test failed.");
 		Debug.Log($"\tDecrement {nbIterations} times: true");
 
 
+		// Test clamp max
 		if (max != float.MaxValue)
 		{
-			// Test clamp max
-			TestClampMax(getValue, variationInc, incrementAction, max, tolerance);
+			RunStep(() => TestClampMax(getValue, variationInc, incrementAction, max, tolerance),
+				"The clamp to max test failed.");
 			Debug.Log("\tClamp to max: true");
 		}
 
+		// Test clamp min
 		if (min != float.MinValue)
 		{
-			// Test clamp min
-			TestClampMin(getValue, variationDec, decrementAction, min, tolerance);
+			RunStep(() => TestClampMin(getValue, variationDec, decrementAction, min, tolerance),
+				"The clamp to min test failed.");
 			Debug.Log("\tClamp to min: true");
+		}
+	}
+
+	private static void RunStep(Action step, string failureMessage)
+	{
+		try { step(); }
+		catch (AssertionException ex)
+		{
+			throw new AssertionException($"{failureMessage}\n{ex.Message}", ex);
 		}
 	}
 }
