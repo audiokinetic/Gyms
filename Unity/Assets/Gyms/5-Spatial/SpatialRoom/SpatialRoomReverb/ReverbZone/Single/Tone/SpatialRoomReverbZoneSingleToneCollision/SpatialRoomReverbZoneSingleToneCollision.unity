@@ -3349,6 +3349,10 @@ MonoBehaviour:
     valueGuidInternal: 
     WwiseObjectReference: {fileID: 0}
   roomToneAuxSend: 1
+  enableReverbZone: 0
+  parentRoom: {fileID: 0}
+  transitionRegionWidth: 1
+  isStatic: 0
 --- !u!65 &1619056857
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4061,7 +4065,6 @@ GameObject:
   - component: {fileID: 1950799253}
   - component: {fileID: 1950799252}
   - component: {fileID: 1950799257}
-  - component: {fileID: 1950799258}
   m_Layer: 0
   m_Name: RoomReverbZone
   m_TagString: Untagged
@@ -4098,6 +4101,10 @@ MonoBehaviour:
     WwiseObjectReference: {fileID: 11400000, guid: 4047d4606c816cf43816a323a52fd973,
       type: 2}
   roomToneAuxSend: 1
+  enableReverbZone: 1
+  parentRoom: {fileID: 1619056856}
+  transitionRegionWidth: 1
+  isStatic: 0
 --- !u!65 &1950799253
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -4214,21 +4221,6 @@ Rigidbody:
   m_Interpolate: 0
   m_Constraints: 0
   m_CollisionDetection: 0
---- !u!114 &1950799258
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1950799251}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6f77f27be6cada041a452eacee03f8ab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: AK.Wwise.Unity.MonoBehaviour::AkReverbZone
-  ReverbZone: {fileID: 1950799252}
-  ParentRoom: {fileID: 1619056856}
-  TransitionRegionWidth: 1
 --- !u!1 &1974488824
 GameObject:
   m_ObjectHideFlags: 0
@@ -4743,7 +4735,7 @@ PrefabInstance:
         type: 3}
       propertyPath: reverbZoneComponent
       value: 
-      objectReference: {fileID: 1950799258}
+      objectReference: {fileID: 0}
     - target: {fileID: 3392042504742534053, guid: 6e3870980b71aad4faceeefd84925ccf,
         type: 3}
       propertyPath: _ParentRoomValueText

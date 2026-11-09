@@ -25,6 +25,7 @@ the specific language governing permissions and limitations under the License.
 using NUnit.Framework;
 using System;
 using System.Collections;
+using System.Linq;
 using UnityEngine;
 
 using RoomParameters = SpatialRoomSingleManager.RoomParameters;
@@ -51,7 +52,6 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 	const float MaxTransitionRegionWidth = float.MaxValue;
 
 	private AkRoom _akRoom;
-	private AkReverbZone _akReverbZone;
 	private SpatialRoomSingleManager _manager;
 
 	protected (RoomParametersValues, RoomParameterVariations) InitializeTest(string akRoomGameObjectName = "Room")
@@ -66,7 +66,6 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 		RoomParametersValues initialValues;
 
 		_akRoom = GameObject.Find(akRoomGameObjectName).GetComponent<AkRoom>();
-		_akReverbZone = GameObject.Find(akRoomGameObjectName).GetComponent<AkReverbZone>();
 		_manager = SpatialRoomSingleManager.Instance;
 
 		initialValues.RoomEnabled = _akRoom.enabled;
@@ -75,17 +74,8 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 		initialValues.ReverbLevel = _akRoom.reverbLevel;
 		initialValues.TransmissionLoss = _akRoom.transmissionLoss;
 		initialValues.ParentRoomEnabled = IsParentRoomEnabled();
-		if (_akReverbZone != null)
-		{
-			initialValues.ReverbZoneEnabled = _akReverbZone.enabled;
-			initialValues.TransitionRegionWidth = _akReverbZone.TransitionRegionWidth;
-		}
-		else
-		{
-			initialValues.ParentRoomEnabled = false;
-			initialValues.ReverbZoneEnabled = false;
-			initialValues.TransitionRegionWidth = 0;
-		}
+		initialValues.ReverbZoneEnabled = _akRoom.enableReverbZone;
+		initialValues.TransitionRegionWidth = _akRoom.transitionRegionWidth;
 
 		// Find initial aux bus index
 		initialValues.AuxBusIndex = 0;
@@ -103,10 +93,26 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 
 	private bool IsParentRoomEnabled()
 	{
-		if (_akReverbZone != null && _akReverbZone.ParentRoom != null)
-			return _akReverbZone.ParentRoom.enabled;
+		if (_akRoom.parentRoom != null)
+			return _akRoom.parentRoom.enabled;
 		else
 			return false;
+	}
+
+	private bool IsAReverbZone()
+	{
+		if (_akRoom.enabled && _akRoom.enableReverbZone)
+		{
+			Assert.IsTrue(_akRoom.isAReverbZone);
+			Assert.IsTrue(_akRoom.IsAReverbZoneInWwise);
+			return true;
+		}
+		else
+		{
+			Assert.IsFalse(_akRoom.isAReverbZone);
+			Assert.IsFalse(_akRoom.IsAReverbZoneInWwise);
+			return false;
+		}
 	}
 
 	private RoomParameterVariations GetButtonParameterVariations()
@@ -145,7 +151,7 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 		return variations;
 	}
 
-	protected void RunRoomParameterTestSuite(RoomParameters[] in_params, RoomParametersValues in_initialValues, RoomParameterVariations in_variations)
+	protected IEnumerator RunRoomParameterTestSuite(RoomParameters[] in_params, RoomParametersValues in_initialValues, RoomParameterVariations in_variations)
 	{
 		// Test randomize and reset
 		RandomizeAndResetTest(in_params, in_initialValues);
@@ -156,8 +162,8 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 			{
 				case RoomParameters.RoomEnabled:
 					bool testRoomToneChange = _akRoom.roomToneEvent.IsValid();
-					bool testReverbZoneChange = _akReverbZone != null;
-					ToggleRoomTest(testRoomToneChange, testReverbZoneChange);
+					bool testReverbZoneChange = in_params.Contains(RoomParameters.ReverbZone);
+					yield return ToggleRoomTest(testRoomToneChange, testReverbZoneChange);
 					break;
 
 				case RoomParameters.RoomTone:
@@ -165,11 +171,11 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 					break;
 
 				case RoomParameters.ParentRoom:
-					ToggleParamTest(parameter, IsParentRoomEnabled, in_initialValues.ParentRoomEnabled);
+					yield return ToggleParamTest(parameter, IsParentRoomEnabled, in_initialValues.ParentRoomEnabled);
 					break;
 
 				case RoomParameters.ReverbZone:
-					ToggleParamTest(parameter, () => _akReverbZone.enabled, in_initialValues.ReverbZoneEnabled);
+					yield return ToggleParamTest(parameter, IsAReverbZone, in_initialValues.ReverbZoneEnabled);
 					break;
 
 				case RoomParameters.ReverbLevel:
@@ -209,7 +215,7 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 				case RoomParameters.TransitionRegionWidth:
 					Debug.Log("Transition Region Width Variations:");
 					TestAllFloatVariations(
-						() => _akReverbZone.TransitionRegionWidth,
+						() => _akRoom.transitionRegionWidth,
 						+in_variations.TransitionRegionWidthVariation,
 						-in_variations.TransitionRegionWidthVariation,
 						() => _manager.IncreaseFloatValue(parameter, +in_variations.TransitionRegionWidthVariation),
@@ -235,7 +241,7 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 	{
 		SingleToggleRoomToneTest();
 		SingleToggleRoomToneTest();
-		LogOutput("Toggle RoomTone: ", true);
+		LogOutput("Toggle Room Tone: ", true);
 	}
 	private void SingleToggleRoomToneTest()
 	{
@@ -249,10 +255,11 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 		Assert.AreEqual(expectedId, _akRoom.roomToneEvent.PlayingId);
 	}
 
-	private void ToggleRoomTest(bool testRoomToneChange, bool testReverbZoneChange)
+	private IEnumerator ToggleRoomTest(bool testRoomToneChange, bool testReverbZoneChange)
 	{
 		// Start with Room, RoomTone and ReverbZone on
 		if (!_akRoom.enabled) _manager.ToggleParam(RoomParameters.RoomEnabled);
+		yield return null;
 		Assert.IsTrue(_akRoom.enabled);
 
 		if (testRoomToneChange)
@@ -263,13 +270,17 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 
 		if (testReverbZoneChange)
 		{
-			if (!_akReverbZone.enabled) _manager.ToggleParam(RoomParameters.ReverbZone);
-			Assert.IsTrue(_akReverbZone.enabled);
+			if (!_akRoom.enableReverbZone) _manager.ToggleParam(RoomParameters.ReverbZone);
+			yield return null;
+			Assert.IsTrue(IsAReverbZone());
 		}
 
 		// Room Off
 		_manager.ToggleParam(RoomParameters.RoomEnabled);
+		yield return null;
+
 		Assert.IsFalse(_akRoom.enabled);
+
 		if (testRoomToneChange)
 		{
 			Assert.IsFalse(_manager.CurrentRoomToneEnabled);
@@ -277,29 +288,41 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 			_manager.ToggleParam(RoomParameters.RoomTone);
 			Assert.IsFalse(_manager.CurrentRoomToneEnabled);
 		}
-		if (testReverbZoneChange)
+
+		if (testReverbZoneChange) 
 		{
-			Assert.IsFalse(_akReverbZone.enabled);
-			// Test reverb zone stays off
+			Assert.IsFalse(IsAReverbZone());
+
+			// Test reverb zone stays off when turning off
 			_manager.ToggleParam(RoomParameters.ReverbZone);
-			Assert.IsFalse(_akReverbZone.enabled);
+			yield return null;
+			Assert.IsFalse(IsAReverbZone());
+
+			// Turn it back on
+			_manager.ToggleParam(RoomParameters.ReverbZone);
+			yield return null;
+			Assert.IsFalse(IsAReverbZone());
 		}
 
 		// Room On
 		_manager.ToggleParam(RoomParameters.RoomEnabled);
+		yield return null;
+
 		Assert.IsTrue(_akRoom.enabled);
 		if (testRoomToneChange) Assert.IsFalse(_manager.CurrentRoomToneEnabled);
-		if (testReverbZoneChange) Assert.IsFalse(_akReverbZone.enabled);
+		if (testReverbZoneChange) Assert.IsTrue(IsAReverbZone());
 
 		LogOutput("Room Toggle: ", true);
 	}
 
-	private void ToggleParamTest(RoomParameters parameter, Func<bool> getModifiedParameter, bool initialParameterValue)
+	private IEnumerator ToggleParamTest(RoomParameters parameter, Func<bool> getModifiedParameter, bool initialParameterValue)
 	{
 		_manager.ToggleParam(parameter);
+		yield return null;
 		Assert.AreEqual(!initialParameterValue, getModifiedParameter());
 
 		_manager.ToggleParam(parameter);
+		yield return null;
 		Assert.AreEqual(initialParameterValue, getModifiedParameter());
 
 		LogOutput($"Toggle {parameter}: ", true);
@@ -343,11 +366,11 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 					break;
 
 				case RoomParameters.ReverbZone:
-					Assert.AreEqual(in_initialValues.ReverbZoneEnabled, (_akReverbZone != null) && _akReverbZone.enabled);
+					Assert.AreEqual(in_initialValues.ReverbZoneEnabled, _akRoom.enableReverbZone);
 					break;
 
 				case RoomParameters.TransitionRegionWidth:
-					Assert.AreEqual(in_initialValues.TransitionRegionWidth, (_akReverbZone != null) ? _akReverbZone.TransitionRegionWidth : 0f);
+					Assert.AreEqual(in_initialValues.TransitionRegionWidth, _akRoom.transitionRegionWidth);
 					break;
 
 				default:

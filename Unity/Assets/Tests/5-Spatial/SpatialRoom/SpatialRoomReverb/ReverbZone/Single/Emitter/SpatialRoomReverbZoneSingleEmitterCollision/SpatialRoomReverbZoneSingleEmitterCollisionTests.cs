@@ -48,7 +48,7 @@ namespace Tests
 			(RoomParametersValues initialValues, RoomParameterVariations parameterVariations) = InitializeTest("RoomReverbZone");
 
 			yield return PostEventTest("SpatialEmitter");
-			RunRoomParameterTestSuite(_testRoomParameters, initialValues, parameterVariations);
+			yield return RunRoomParameterTestSuite(_testRoomParameters, initialValues, parameterVariations);
 
 			yield return FinishTest(SceneName);
 		}
