@@ -167,7 +167,7 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 					break;
 
 				case RoomParameters.RoomTone:
-					ToggleRoomToneTest();
+					yield return ToggleRoomToneTest();
 					break;
 
 				case RoomParameters.ParentRoom:
@@ -237,14 +237,15 @@ public class AcousticsRoomGymTests : AcousticsGymTests
 		yield return PostEventTest(_akRoom.roomToneEvent, _akRoom.gameObject, "Room Tone posts: true");
 	}
 
-	private void ToggleRoomToneTest()
+	private IEnumerator ToggleRoomToneTest()
 	{
-		SingleToggleRoomToneTest();
-		SingleToggleRoomToneTest();
-		LogOutput("Toggle Room Tone: ", true);
+		yield return SingleToggleRoomToneTest();
+		yield return SingleToggleRoomToneTest();
+		LogOutput("Toggle RoomTone: ", true);
 	}
-	private void SingleToggleRoomToneTest()
+	private IEnumerator SingleToggleRoomToneTest()
 	{
+		yield return WaitForEventToLoad(_akRoom.roomToneEvent);
 		uint lastPlayingId = _akRoom.roomToneEvent.PlayingId;
 		bool lastRoomToneEnabled = _manager.CurrentRoomToneEnabled;
 
