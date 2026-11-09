@@ -22,23 +22,31 @@ OR CONDITIONS OF ANY KIND, either express or implied. See the Apache License for
 the specific language governing permissions and limitations under the License.
 *******************************************************************************/
 
-using NUnit.Framework;
 using System.Collections;
-using System.Text.RegularExpressions;
-using UnityEngine;
 using UnityEngine.TestTools;
+
+using RoomParameters = SpatialRoomSingleManager.RoomParameters;
+using RoomParametersValues = SpatialRoomSingleManager.RoomParametersValues;
 
 namespace Tests
 {
-	public class SpatialRoomSingleToneCollisionTests : GymTests
+	public class SpatialRoomSingleToneCollisionTests : AcousticsRoomGymTests
 	{
 		const string SceneName = "SpatialRoomSingleToneCollision";
+		private RoomParameters[] _testRoomParameters = {
+			RoomParameters.RoomEnabled,
+			RoomParameters.RoomTone,
+			RoomParameters.TransmissionLoss,
+		};
+
 		[UnityTest]
 		public IEnumerator SpatialRoomSingleToneCollision_Tests()
 		{
 			yield return StartTest(SceneName);
+			(RoomParametersValues initialValues, RoomParameterVariations parameterVariations) = InitializeTest();
 
-			//INSERT TESTS HERE
+			yield return PostRoomToneEventTest();
+			yield return RunRoomParameterTestSuite(_testRoomParameters, initialValues, parameterVariations);
 
 			yield return FinishTest(SceneName);
 		}
