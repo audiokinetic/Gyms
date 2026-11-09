@@ -91,7 +91,6 @@ public class SpatialRoomSingleManager : MonoBehaviour
 	[SerializeField] protected AkRoom roomComponent;
 	[SerializeField] protected MeshRenderer roomVisualMaterial;
 	[SerializeField] protected AkRoom parentRoomComponent;
-	[SerializeField] protected AkReverbZone reverbZoneComponent;
 
 	[SerializeField] protected float maxTransitionRegionWidth;
 
@@ -175,12 +174,9 @@ public class SpatialRoomSingleManager : MonoBehaviour
 			defaultParameters.RoomToneEnabled = roomComponent.roomToneEvent.IsValid();
 			defaultParameters.AuxSendLevel = roomComponent.roomToneAuxSend;
 
-			if (reverbZoneComponent != null)
-			{
-				defaultParameters.ReverbZoneEnabled = reverbZoneComponent.ReverbZone.GetID() == roomComponent.GetID();
-				defaultParameters.ParentRoomEnabled = reverbZoneComponent.ParentRoom.GetID() != AkRoom.INVALID_ROOM_ID;
-				defaultParameters.TransitionRegionWidth = reverbZoneComponent.TransitionRegionWidth;
-			}
+			defaultParameters.ReverbZoneEnabled = roomComponent.enableReverbZone;
+			defaultParameters.ParentRoomEnabled = roomComponent.parentRoom != null && roomComponent.parentRoom.enabled;
+			defaultParameters.TransitionRegionWidth = roomComponent.transitionRegionWidth;
 		}
 	}
 
@@ -324,7 +320,6 @@ public class SpatialRoomSingleManager : MonoBehaviour
 			// disabling the room will stop all sounds posted on the room
 			RoomTonePosted = false;
 			currentParameters.RoomToneEnabled = false;
-			currentParameters.ReverbZoneEnabled = false;
 		}
 
 		roomComponent.transmissionLoss = currentParameters.TransmissionLoss;
@@ -350,26 +345,17 @@ public class SpatialRoomSingleManager : MonoBehaviour
 			}
 		}
 
-		if (reverbZoneComponent == null)
-			return;
+		roomComponent.enableReverbZone = currentParameters.ReverbZoneEnabled;
 
-		reverbZoneComponent.enabled = currentParameters.ReverbZoneEnabled;
-
-		var parentRoom = currentParameters.ParentRoomEnabled ? parentRoomComponent : null;
-		parentRoomComponent.enabled = currentParameters.ParentRoomEnabled;
-		var parentRoomMeshRenderer = parentRoomComponent.gameObject.GetComponent<MeshRenderer>();
-		if (parentRoomMeshRenderer)
+		if (parentRoomComponent != null)
 		{
-			parentRoomMeshRenderer.enabled = currentParameters.ParentRoomEnabled;
+			parentRoomComponent.enabled = currentParameters.ParentRoomEnabled;
+			var parentRoomMeshRenderer = parentRoomComponent.gameObject.GetComponent<MeshRenderer>();
+			if (parentRoomMeshRenderer) parentRoomMeshRenderer.enabled = currentParameters.ParentRoomEnabled;
 		}
 
-		if (reverbZoneComponent.ParentRoom != parentRoom || reverbZoneComponent.TransitionRegionWidth != currentParameters.TransitionRegionWidth)
-		{
-			reverbZoneComponent.ParentRoom = parentRoom;
-			reverbZoneComponent.TransitionRegionWidth = currentParameters.TransitionRegionWidth;
-			if (currentParameters.ReverbZoneEnabled)
-				reverbZoneComponent.SetReverbZone();
-		}
+		roomComponent.parentRoom = currentParameters.ParentRoomEnabled ? parentRoomComponent : null;
+		roomComponent.transitionRegionWidth = currentParameters.TransitionRegionWidth;
 	}
 
 	public void UpdateUI()

@@ -31,6 +31,6 @@ public class SpatialLevelLoading_AutoParentAssigner : MonoBehaviour
 {
     private void Awake()
     {
-        GetComponent<AkReverbZone>().ParentRoom = SpatialLevelLoading_SharedData.instance.parentRoom;
+        GetComponent<AkRoom>().parentRoom = SpatialLevelLoading_SharedData.instance.parentRoom;
     }
 }

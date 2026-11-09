@@ -498,7 +498,6 @@ GameObject:
   - component: {fileID: 1864875859}
   - component: {fileID: 1864875857}
   - component: {fileID: 1864875856}
-  - component: {fileID: 1864875865}
   m_Layer: 0
   m_Name: Balcony
   m_TagString: Untagged
@@ -575,6 +574,9 @@ MonoBehaviour:
     valueGuidInternal: 
     WwiseObjectReference: {fileID: 0}
   roomToneAuxSend: 0
+  enableReverbZone: 1
+  parentRoom: {fileID: 0}
+  transitionRegionWidth: 1
   isStatic: 0
 --- !u!65 &1864875860
 BoxCollider:
@@ -693,21 +695,6 @@ Transform:
   m_Children: []
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
---- !u!114 &1864875865
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 1864875855}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 6f77f27be6cada041a452eacee03f8ab, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
-  ReverbZone: {fileID: 1864875859}
-  ParentRoom: {fileID: 0}
-  TransitionRegionWidth: 1
 --- !u!1 &1989762108
 GameObject:
   m_ObjectHideFlags: 0
@@ -879,6 +866,9 @@ MonoBehaviour:
     WwiseObjectReference: {fileID: 11400000, guid: 4047d4606c816cf43816a323a52fd973,
       type: 2}
   roomToneAuxSend: 0
+  enableReverbZone: 0
+  parentRoom: {fileID: 0}
+  transitionRegionWidth: 1
   isStatic: 0
 --- !u!65 &9118726084918507145
 BoxCollider:
