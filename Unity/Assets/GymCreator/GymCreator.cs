@@ -22,14 +22,16 @@ OR CONDITIONS OF ANY KIND, either express or implied. See the Apache License for
 the specific language governing permissions and limitations under the License.
 *******************************************************************************/
 
+#if UNITY_EDITOR
 using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
 using UnityEditor;
+using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
-#if UNITY_EDITOR
 enum SceneTemplate
 {
     Empty,
@@ -45,6 +47,7 @@ public class GymCreator : UnityEditor.EditorWindow
     SceneTemplate _sceneTemplate = SceneTemplate.Empty;
     string _gymName = "";
     string _gymPath = "";
+    bool _addAcousticsComponents = false;
     
     [UnityEditor.MenuItem("Window/Gym Creator", false)]
     public static void InitGymCreatorWindow()
@@ -112,7 +115,12 @@ public class GymCreator : UnityEditor.EditorWindow
                 }
             }
 
-            using (new UnityEngine.GUILayout.HorizontalScope())
+			using (new UnityEngine.GUILayout.HorizontalScope())
+			{
+				_addAcousticsComponents = UnityEngine.GUILayout.Toggle(_addAcousticsComponents, " Add Acoustics Components", UnityEngine.GUILayout.Height(17));
+			}
+
+			using (new UnityEngine.GUILayout.HorizontalScope())
             {
                 UnityEditor.EditorGUILayout.PrefixLabel("Scene Template:");
                 _sceneTemplate = (SceneTemplate)UnityEditor.EditorGUILayout.EnumPopup(_sceneTemplate);
@@ -204,7 +212,41 @@ public class GymCreator : UnityEditor.EditorWindow
         File.WriteAllText(newScenePath, sceneContent);
     }
 
-    public void Create()
+	private static void AddAcousticsComponentsToListener(GameObject listenerObject)
+	{
+		if (listenerObject.GetComponent<AkRoomAwareObject>() == null)
+			listenerObject.AddComponent<AkRoomAwareObject>();
+		if (listenerObject.GetComponent<WwiseAcousticsListener>() == null)
+			listenerObject.AddComponent<WwiseAcousticsListener>();
+		if (listenerObject.GetComponent<Rigidbody>() == null)
+			listenerObject.AddComponent<Rigidbody>();
+		if (listenerObject.GetComponent<SphereCollider>() == null)
+			listenerObject.AddComponent<SphereCollider>().radius = 0.2f;
+	}
+
+	private void AddAcousticsComponentsToScene(string scenePath)
+	{
+		Scene scene = EditorSceneManager.OpenScene(scenePath, OpenSceneMode.Additive);
+
+		// SetPlayerController activates only one of the two player rigs at runtime (standard or mobile),
+		// so the acoustics components must be on the listener of both rigs. Only the active rig's
+		// WwiseAcousticsListener is enabled, which keeps a single acoustics listener at a time.
+		SetPlayerController playerController = scene.GetRootGameObjects()
+			.SelectMany(root => root.GetComponentsInChildren<SetPlayerController>(true))
+			.First();
+
+		foreach (GameObject rig in new[] { playerController.StandardPlayerController, playerController.MobilePlayerController })
+		{
+			AkAudioListener listener = rig.GetComponentInChildren<AkAudioListener>(true);
+			AddAcousticsComponentsToListener(listener.gameObject);
+		}
+
+		EditorSceneManager.MarkSceneDirty(scene);
+		EditorSceneManager.SaveScene(scene);
+		EditorSceneManager.CloseScene(scene, true);
+	}
+
+	public void Create()
     {
         string gymPath = Directory.GetCurrentDirectory() + "/Assets/Gyms";
         string testPath = Directory.GetCurrentDirectory() + "/Assets/Tests";
@@ -273,7 +315,17 @@ public class GymCreator : UnityEditor.EditorWindow
                     File.WriteAllText(secondScenePath, sceneText);
                 }
 
-                string relativePath = "Assets/Gyms" + "/" + name + "/" + name + ".unity";
+				if (_addAcousticsComponents)
+				{
+					UnityEditor.AssetDatabase.Refresh();
+					string firstScenePath = $"{gymPath}/{name}.unity";
+					AddAcousticsComponentsToScene(firstScenePath);
+
+					string secondScenePath = $"{gymPath}/{name}_2.unity";
+					if (File.Exists(secondScenePath)) AddAcousticsComponentsToScene(secondScenePath);
+				}
+
+				string relativePath = "Assets/Gyms" + "/" + name + "/" + name + ".unity";
                 FolderHierarchyUtils.AddSceneToBuild(relativePath);
 
                 string testObjectContent = File.ReadAllText(BasicTestObjectPath);
