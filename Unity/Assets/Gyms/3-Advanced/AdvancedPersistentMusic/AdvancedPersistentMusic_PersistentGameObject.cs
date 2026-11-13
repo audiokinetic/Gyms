@@ -39,4 +39,12 @@ public class AdvancedPersistentMusic_PersistentGameObject : MonoBehaviour
         Instance = this;
         DontDestroyOnLoad(gameObject);
     }
+
+	void OnDestroy()
+	{
+		if (Instance == this)
+		{
+			Instance = null;
+		}
+	}
 }
