@@ -42,7 +42,19 @@ namespace Tests
             yield return StartTest(SceneName);
 
             Assert.AreEqual(expected, PostSilence());
-            yield return FinishTest(SceneName);
-        }
-    }
+			Assert.IsTrue(AdvancedPersistentMusic_PersistentGameObject.Instance.gameObject != null);
+
+			yield return FinishTest(SceneName);
+		}
+
+		[UnityTearDown]
+		public IEnumerator TearDown()
+		{
+			if (AdvancedPersistentMusic_PersistentGameObject.Instance != null)
+			{
+				UnityEngine.Object.Destroy(AdvancedPersistentMusic_PersistentGameObject.Instance.gameObject);
+				yield return null;
+			}
+		}
+	}
 }
