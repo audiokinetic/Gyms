@@ -262,6 +262,8 @@ public class GymTests
 #else
 		yield return new WaitUntil(() => akEvent.WwiseObjectReference.CompleteLoadBank().IsCompleted);
 #endif
+#else
+		yield break;
 #endif
 	}
 
