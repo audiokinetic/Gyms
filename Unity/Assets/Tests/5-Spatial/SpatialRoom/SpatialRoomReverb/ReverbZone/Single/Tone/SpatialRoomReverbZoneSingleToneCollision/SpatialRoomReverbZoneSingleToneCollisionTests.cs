@@ -50,7 +50,7 @@ namespace Tests
 			(RoomParametersValues initialValues, RoomParameterVariations parameterVariations) = InitializeTest("RoomReverbZone");
 
 			yield return PostRoomToneEventTest();
-			RunRoomParameterTestSuite(_testRoomParameters, initialValues, parameterVariations);
+			yield return RunRoomParameterTestSuite(_testRoomParameters, initialValues, parameterVariations);
 
 			yield return FinishTest(SceneName);
 		}
