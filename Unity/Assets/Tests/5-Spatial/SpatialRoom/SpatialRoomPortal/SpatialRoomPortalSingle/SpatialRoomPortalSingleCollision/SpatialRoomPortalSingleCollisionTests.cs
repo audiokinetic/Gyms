@@ -63,11 +63,11 @@ namespace Tests
 
 		private void InitializeParams()
 		{
-			_akRoomPortal = GameObject.FindFirstObjectByType<AkRoomPortal>();
+			_akRoomPortal = GymUtils.FindObjectOfType<AkRoomPortal>();
 			_manager = SpatialRoomPortalManager.Instance;
 
 			// Get portal occlusion variation
-			var paramButtons = Object.FindObjectsByType<SpatialRoomPortalParams_Interact>(FindObjectsSortMode.None);
+			var paramButtons = GymUtils.FindObjectsOfType<SpatialRoomPortalParams_Interact>();
 			foreach (var paramButton in paramButtons)
 			{
 				if (paramButton.Parameter == SpatialRoomPortalManager.PortalParameters.Occlusion && paramButton.Variation > 0f)
