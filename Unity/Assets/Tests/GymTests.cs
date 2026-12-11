@@ -145,16 +145,16 @@ public class GymTests
         Debug.Log(description + result);
     }
 
-    protected void LoadBank(AkBank bank, bool loadInitBankAsync = false)
+    protected void LoadBank(AkBank bank)
     {
 #if UNITY_ADDRESSABLES && AK_WWISE_ADDRESSABLES
 #if UNITY_EDITOR
         if (UnityEditor.EditorApplication.isPlaying || AkWwiseEditorSettings.Instance.LoadSoundEngineInEditMode)
         {
-            AK.Wwise.Unity.WwiseAddressables.AkAddressableBankManager.Instance.LoadInitBank(loadInitBankAsync);
+            AK.Wwise.Unity.WwiseAddressables.AkAddressableBankManager.Instance.LoadInitBank();
         }
 #else
-        AK.Wwise.Unity.WwiseAddressables.AkAddressableBankManager.Instance.LoadInitBank(loadInitBankAsync);
+        AK.Wwise.Unity.WwiseAddressables.AkAddressableBankManager.Instance.LoadInitBank();
 #endif
 #endif
         bank.HandleEvent(gameObject);

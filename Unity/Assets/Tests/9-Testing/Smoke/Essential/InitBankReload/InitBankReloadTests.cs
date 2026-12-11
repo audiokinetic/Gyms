@@ -54,7 +54,7 @@ namespace Tests
         public static void LoadInitBank()
         {
 #if AK_WWISE_ADDRESSABLES && UNITY_ADDRESSABLES
-            AK.Wwise.Unity.WwiseAddressables.AkAddressableBankManager.Instance.LoadInitBank(WwiseRuntimeSettings.LoadBanksAsynchronously);
+            AK.Wwise.Unity.WwiseAddressables.AkAddressableBankManager.Instance.LoadInitBank();
 #else
             AkBankManager.LoadInitBank();
 #endif
